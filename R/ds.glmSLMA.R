@@ -199,7 +199,7 @@
 #' a series of other list objects that represent inferences aggregated across studies.
 #' The elements of \code{output.summary} and the columns of the matrices are named
 #' by the server names in \code{datasources}.
-#' The list has class \code{ds_glmSLMA}.
+#' The list has class \code{dsGlmSLMA}.
 #' @return the study specific items include: 
 #' @return \code{coefficients}: a matrix with 5 columns:
 #'    \describe{
@@ -732,7 +732,7 @@ if(pool.studies && coefficient.vectors.match){
   return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,
               betamatrix.all=betamatrix.all,
               sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid, sematrix.valid=sematrix.valid,
-              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix), "glmSLMA"))
+              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix), "dsGlmSLMA"))
 
 }
 

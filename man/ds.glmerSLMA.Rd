@@ -97,7 +97,7 @@ potentially disclosive elements
 such as individual-level residuals and linear predictor values are blocked. 
 In this case, only non-disclosive elements are returned from each study separately.
 
-The list has class \code{ds_glmerSLMA}.
+The list has class \code{dsGlmerSLMA}.
 
 The list of elements returned by \code{ds.glmerSLMA} is mentioned below:
 

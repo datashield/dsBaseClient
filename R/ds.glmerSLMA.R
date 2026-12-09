@@ -130,7 +130,7 @@
 #' such as individual-level residuals and linear predictor values are blocked. 
 #' In this case, only non-disclosive elements are returned from each study separately.
 #'
-#' The list has class \code{ds_glmerSLMA}.
+#' The list has class \code{dsGlmerSLMA}.
 #'
 #' The list of elements returned by \code{ds.glmerSLMA} is mentioned below: 
 #' 
@@ -539,7 +539,7 @@ ds.glmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.m
   }	
   
   return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,betamatrix.all=betamatrix.all,sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid,sematrix.valid=sematrix.valid,
-              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix,Convergence.error.message=full.error.message), "glmerSLMA"))
+              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix,Convergence.error.message=full.error.message), "dsGlmerSLMA"))
   
 }
 

@@ -29,7 +29,7 @@ test_that("setup", {
 test_that("glm_gaussian", {
     res <- ds.glm('D$LAB_TSC~D$LAB_TRIG',family="gaussian",checks=FALSE)
 
-    expect_equal(class(res), c("ds_glm", "list"))
+    expect_equal(class(res), c("dsGlm", "list"))
     expect_false(any(grepl('attr(,"class")', capture.output(print(res)), fixed = TRUE)))
     expect_length(res, 13)
     expect_equal(res$Nvalid, 7800)

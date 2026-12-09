@@ -61,7 +61,7 @@ test_that("alternative formulae for nested groups", {
 test_that("simple glmerSLMA", {
     res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D")
 
-    expect_equal(class(res), c("ds_glmerSLMA", "list"))
+    expect_equal(class(res), c("dsGlmerSLMA", "list"))
     expect_false(any(grepl('attr(,"class")', capture.output(print(res)), fixed = TRUE)))
     expect_length(res, 8)
 })

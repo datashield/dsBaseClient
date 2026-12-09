@@ -317,34 +317,34 @@
 #' Mark a model result with its DataSHIELD model class
 #'
 #' @param x A list holding model results.
-#' @param type The model function that returned `x`, such as `"glm"`.
-#' @return `x`, with the class `ds_<type>` placed before its existing classes.
+#' @param className The class of the model function that returned `x`, such as `"dsGlm"`.
+#' @return `x`, with `className` placed before its existing classes.
 #' @noRd
-.newDsModel <- function(x, type) {
-  class(x) <- c(paste0("ds_", type), class(x))
+.newDsModel <- function(x, className) {
+  class(x) <- c(className, class(x))
   x
 }
 
 #' Print a DataSHIELD model result as the plain list it is
 #'
-#' @param x A model result with class `ds_glm`, `ds_glmSLMA`, `ds_lmerSLMA` or `ds_glmerSLMA`.
+#' @param x A model result with class `dsGlm`, `dsGlmSLMA`, `dsLmerSLMA` or `dsGlmerSLMA`.
 #' @param ... Passed to `print()`.
 #' @return `x`, invisibly.
 #' @noRd
 #' @export
-print.ds_glm <- function(x, ...) {
+print.dsGlm <- function(x, ...) {
   print(unclass(x), ...)
   invisible(x)
 }
 
 #' @noRd
 #' @export
-print.ds_glmSLMA <- print.ds_glm
+print.dsGlmSLMA <- print.dsGlm
 
 #' @noRd
 #' @export
-print.ds_lmerSLMA <- print.ds_glm
+print.dsLmerSLMA <- print.dsGlm
 
 #' @noRd
 #' @export
-print.ds_glmerSLMA <- print.ds_glm
+print.dsGlmerSLMA <- print.dsGlm
