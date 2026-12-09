@@ -197,6 +197,8 @@
 #' \code{ds.glmSLMA} include: a mixture of non-disclosive elements of the glm object
 #' reported separately by study included in a list object called \code{output.summary}; and
 #' a series of other list objects that represent inferences aggregated across studies.
+#' The elements of \code{output.summary} and the columns of the matrices are named
+#' by the server names in \code{datasources}.
 #' @return the study specific items include: 
 #' @return \code{coefficients}: a matrix with 5 columns:
 #'    \describe{
@@ -247,18 +249,18 @@
 #' @return \code{betamatrix.valid}: matrix with a row for each regression coefficient
 #' and a column for each study reporting the estimated regression coefficients
 #' by study but only for studies with valid output (eg not violating disclosure traps) 
-#' @return \code{sematrix.all}: matrix with a row for each regression coefficient
+#' @return \code{sematrix.valid}: matrix with a row for each regression coefficient
 #' and a column for each study reporting the standard errors of the estimated
 #' regression coefficients by study but only for studies with valid output
 #' (eg not violating disclosure traps)
-#' @return \code{SLMA.pooled.estimates.matrix}: a matrix with a row for each
+#' @return \code{SLMA.pooled.ests.matrix}: a matrix with a row for each
 #' regression coefficient and six columns. The first two columns contain the
 #' pooled estimate of each regression coefficients and its standard error with
 #' pooling via random effect meta-analysis under maximum likelihood (ML). Columns
 #' 3 and 4 contain the estimates and standard errors from random effect meta-analysis
 #' under REML and columns 5 and 6 the estimates and standard errors under fixed
-#' effect meta-analysis. This matrix is only returned if the
-#' argument combine.with.metafor is set to TRUE. Otherwise, users can take
+#' effect meta-analysis. This matrix is \code{NULL} if the
+#' argument combine.with.metafor is set to FALSE. Then, users can take
 #' the \code{betamatrix.valid} and \code{sematrix.valid} matrices and enter
 #' them into their meta-analysis package of choice.
 #' @author Paul Burton, for DataSHIELD Development Team 07/07/20
@@ -662,7 +664,7 @@ if(!all.studies.valid)
 
 study.names<-names(datasources)
 
-coefficient.names<-rownames(study.summary[[study.include.in.analysis[1]]]$coefficients)
+coefficient.names<-if(no.studies.valid) NULL else rownames(study.summary[[study.include.in.analysis[1]]]$coefficients)
 dimnames(betamatrix)<-list(coefficient.names, paste("betas", study.names))
 dimnames(sematrix)<-list(coefficient.names, paste("ses", study.names))
 
@@ -683,20 +685,20 @@ sematrix.valid<-sematrix.all[,usecols,drop=FALSE]
 #CHECK FOR MATCHED PARAMETERS
 
 num.valid.studies<-as.numeric(ncol(betamatrix.valid))
-coefficient.vectors.match<-TRUE
+  coefficient.vectors.match<-TRUE
 
 if(num.valid.studies>1){
   for(j in 1:(num.valid.studies-1))
-  {
+    {
     if(length(betamatrix.valid[,j])!=length(betamatrix.valid[,(j+1)]))coefficient.vectors.match<-FALSE
-  }
-}
+    }
+     }
 
 pool.studies<-combine.with.metafor && num.valid.studies>0
 
 if(pool.studies && !coefficient.vectors.match){
-  cli_inform(c("Models in different sources vary in structure.", "i" = "Match coefficients for meta-analysis individually.", "*" = "You can use the DataSHIELD estimates and standard errors as the basis for a meta-analysis, but carry out the final pooling step independently of DataSHIELD."))
-}
+    cli_inform(c("Models in different sources vary in structure.", "i" = "Match coefficients for meta-analysis individually.", "*" = "You can use the DataSHIELD estimates and standard errors as the basis for a meta-analysis, but carry out the final pooling step independently of DataSHIELD."))
+    }
 
 #IF combine.with.metafor == TRUE AND MODEL STRUCTURES MATCH ACROSS ALL STUDIES
 #CREATE STUDY LEVEL META-ANALYSIS (SLMA) ESTIMATES FOR ALL PARAMETERS

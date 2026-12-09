@@ -132,12 +132,27 @@ Once the study-specific output has been returned, the function returns
 several elements relating to the pooling of estimates across studies via
 study-level meta-analysis. These are as follows:
 
-\code{SLMA.pooled.estimates}: a matrix containing pooled estimates for each
+\code{output.summary}: a list with one element per study, named by the server
+names in \code{datasources}, holding the study-specific output described above.
+
+\code{num.valid.studies}: the number of studies with valid output.
+
+\code{betamatrix.all}: matrix with a row for each regression coefficient and a
+column, named \code{betas <server>}, for each study, holding the estimated coefficients.
+
+\code{sematrix.all}: the same for the standard errors, with columns named
+\code{ses <server>}.
+
+\code{betamatrix.valid}, \code{sematrix.valid}: \code{betamatrix.all} and
+\code{sematrix.all} restricted to studies with valid output.
+
+\code{SLMA.pooled.ests.matrix}: a matrix containing pooled estimates for each
 regression coefficient across all studies with pooling under SLMA via
 random-effects meta-analysis under maximum likelihood (ML), restricted maximum
-likelihood (REML) or via fixed-effects meta-analysis (FE).
+likelihood (REML) or via fixed-effects meta-analysis (FE). It is \code{NULL}
+if \code{combine.with.metafor} is FALSE or no study has valid output.
 
-\code{convergence.error.message}:  reports for each study whether the model converged.
+\code{Convergence.error.message}:  reports for each study whether the model converged.
 If it did not some information about the reason for this is reported.
 }
 \description{
