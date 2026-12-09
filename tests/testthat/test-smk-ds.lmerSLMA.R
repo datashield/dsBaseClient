@@ -44,7 +44,9 @@ test_that("alternative formulae for nested groups", {
     #res = ds.lmerSLMA(formula = 'D$BMI ~ D$trtGrp + D$Male + (1|D$idSurgery)')
     #expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', dataName = "D", combine.with.metafor = FALSE)
-    expect_length(res, 5)
+    expect_length(res, 8)
+    expect_equal(names(res$output.summary), c("cluster.int1", "cluster.int2", "cluster.int3"))
+    expect_null(res$SLMA.pooled.ests.matrix)
 })
 
 
@@ -115,7 +117,7 @@ test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")
@@ -187,7 +189,7 @@ test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")

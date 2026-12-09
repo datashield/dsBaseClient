@@ -28,7 +28,7 @@ test_that("setup", {
 # context("ds.lmerSLMA::arg")
 test_that("simple lmerSLMA tesing (mis)use of arguments", {
     res <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male', dataName = 'D')
-    expect_equal(res$cluster.int1$errorMessage, "No random effects terms specified in formula", fixed=TRUE)
+    expect_equal(res$output.summary$cluster.int1$errorMessage, "No random effects terms specified in formula", fixed=TRUE)
 
     expect_error(ds.lmerSLMA(formula = 'diab_dis ~ trtGrp + Male + (1|idDoctor)', dataName = 'D'), "There are some DataSHIELD errors, list them with datashield.errors()", fixed=TRUE)
 

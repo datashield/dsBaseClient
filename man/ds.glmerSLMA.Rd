@@ -133,12 +133,6 @@ Once the study-specific output has been returned, the function returns the
 number of elements relating to the pooling of estimates across studies via
 study-level meta-analysis. These are as follows:
 
-\code{input.beta.matrix.for.SLMA}: a matrix containing the vector of coefficient
-estimates from each study.
-
-\code{input.se.matrix.for.SLMA}: a matrix containing the vector of standard error
-estimates for coefficients from each study.
-
 \code{SLMA.pooled.estimates}: a matrix containing pooled estimates for each
 regression coefficient across all studies with pooling under SLMA via
 random-effects meta-analysis under maximum likelihood (ML), restricted maximum

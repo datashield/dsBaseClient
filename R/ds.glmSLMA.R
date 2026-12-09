@@ -667,96 +667,53 @@ dimnames(betamatrix)<-list(coefficient.names, paste("betas", study.names))
 dimnames(sematrix)<-list(coefficient.names, paste("ses", study.names))
 
 names(study.summary)<-study.names
-output.summary<-c(study.summary, list(input.beta.matrix.for.SLMA=as.matrix(betamatrix), input.se.matrix.for.SLMA=as.matrix(sematrix)))
+output.summary<-study.summary
 #######################END OF ANNOTATION CODE
 
-SLMA.pooled.ests.matrix<-matrix(NA,nrow<-numcoefficients,ncol=6)
+betamatrix.all<-as.matrix(betamatrix)
+sematrix.all<-as.matrix(sematrix)
 
+#SELECT VALID COLUMNS ONLY
 
+usecols<-study.include.in.analysis
 
-
-if(!combine.with.metafor)
-{
-return(output.summary)
-}
-
-if(no.studies.valid)
-{
-return(output.summary)
-}
-
-#NOW ONLY WORKING WITH SITUATIONS WITH AT LEAST ONE VALID STUDY
-
-#IF combine.with.metafor == TRUE, FIRST CHECK THAT THE MODELS IN EACH STUDY MATCH
-#IF THERE ARE DIFFERENT NUMBERS OF PARAMETERS THE ANALYST WILL
-#HAVE TO USE THE RETURNED MATRICES FOR betas AND ses TO DETERMINE WHETHER
-#COMBINATION ACROSS STUDIES IS POSSIBLE AND IF SO, WHICH PARAMETERS GO WITH WHICH
-#ALSO DETERMINE WHICH STUDIES HAVE VALID DATA
-
-beta.matrix.for.SLMA<-as.matrix(betamatrix)
-se.matrix.for.SLMA<-as.matrix(sematrix)
-
-#SELECT VALID COLUMNS ONLY (THERE WILL ALWAYS BE AT LEAST ONE)
-
-usecols<-NULL
-
-for(ut in 1:(dim(beta.matrix.for.SLMA)[2]))
-{
-if(!is.na(beta.matrix.for.SLMA[1,ut])&&!is.null(beta.matrix.for.SLMA[1,ut]))
-	{
-	usecols<-c(usecols,ut)
-	}
-}
-
-
-betamatrix.all<-beta.matrix.for.SLMA
-sematrix.all<-se.matrix.for.SLMA
-
-betamatrix.valid<-beta.matrix.for.SLMA[,usecols,drop=FALSE]
-sematrix.valid<-se.matrix.for.SLMA[,usecols,drop=FALSE]
+betamatrix.valid<-betamatrix.all[,usecols,drop=FALSE]
+sematrix.valid<-sematrix.all[,usecols,drop=FALSE]
 
 #CHECK FOR MATCHED PARAMETERS
 
-  num.valid.studies<-as.numeric(dim(as.matrix(betamatrix.valid))[2])
-  coefficient.vectors.match<-TRUE
-
-
+num.valid.studies<-as.numeric(ncol(betamatrix.valid))
+coefficient.vectors.match<-TRUE
 
 if(num.valid.studies>1){
   for(j in 1:(num.valid.studies-1))
-    {
+  {
     if(length(betamatrix.valid[,j])!=length(betamatrix.valid[,(j+1)]))coefficient.vectors.match<-FALSE
-    }
-}else{
-  coefficient.vectors.match<-TRUE
-     }
+  }
+}
 
+pool.studies<-combine.with.metafor && num.valid.studies>0
 
-
-
-  if(!coefficient.vectors.match){
-    cli_inform(c("Models in different sources vary in structure.", "i" = "Match coefficients for meta-analysis individually.", "*" = "You can use the DataSHIELD estimates and standard errors as the basis for a meta-analysis, but carry out the final pooling step independently of DataSHIELD."))
-return(list(output.summary=output.summary))
-    }
-
-
+if(pool.studies && !coefficient.vectors.match){
+  cli_inform(c("Models in different sources vary in structure.", "i" = "Match coefficients for meta-analysis individually.", "*" = "You can use the DataSHIELD estimates and standard errors as the basis for a meta-analysis, but carry out the final pooling step independently of DataSHIELD."))
+}
 
 #IF combine.with.metafor == TRUE AND MODEL STRUCTURES MATCH ACROSS ALL STUDIES
 #CREATE STUDY LEVEL META-ANALYSIS (SLMA) ESTIMATES FOR ALL PARAMETERS
 #USING metafor() AND THREE APPROACHES TO SLMA: SLMA UNDER MAXIMUM LIKELIHOOD (SMLA-ML)
 #SLMA UNDER RESTRICTED MAXIMUM LIKELIHOOD (SMLA-REML) AND USING FIXED EFFECTS (SLMA-FE)
 
+SLMA.pooled.ests.matrix<-NULL
+
+if(pool.studies && coefficient.vectors.match){
+  SLMA.pooled.ests.matrix<-matrix(NA,nrow=numcoefficients,ncol=6)
   dimnames(SLMA.pooled.ests.matrix)<-list(dimnames(betamatrix.valid)[[1]],
                                           c("pooled.ML","se.ML","pooled.REML","se.REML","pooled.FE","se.FE"))
 
-
-
-
-
   for(p in 1:numcoefficients){
-    rma.ML<-metafor::rma(yi=as.matrix(betamatrix.valid)[p,], sei=as.matrix(sematrix.valid)[p,], method="ML")
-    rma.REML<-metafor::rma(yi=as.matrix(betamatrix.valid)[p,], sei=as.matrix(sematrix.valid)[p,], method="REML")
-    rma.FE<-metafor::rma(yi=as.matrix(betamatrix.valid)[p,], sei=as.matrix(sematrix.valid)[p,], method="FE")
+    rma.ML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="ML")
+    rma.REML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="REML")
+    rma.FE<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="FE")
 
     SLMA.pooled.ests.matrix[p,1]<-rma.ML$beta
     SLMA.pooled.ests.matrix[p,2]<-rma.ML$se
@@ -766,9 +723,8 @@ return(list(output.summary=output.summary))
 
     SLMA.pooled.ests.matrix[p,5]<-rma.FE$beta
     SLMA.pooled.ests.matrix[p,6]<-rma.FE$se
-
   }
-
+}
 
   return(list(output.summary=output.summary, num.valid.studies=num.valid.studies,
               betamatrix.all=betamatrix.all,
