@@ -56,6 +56,8 @@ test_that("lmerSLMA with one server keeps the term names", {
 
     expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
     expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+    expect_equal(ncol(res$betamatrix.valid), 1)
+    expect_equal(colnames(res$betamatrix.valid), "betas cluster.int1")
 })
 
 test_that("server side error", {

@@ -71,6 +71,16 @@ test_that("glmerSLMA with one server keeps the term names", {
 
     expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
     expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+    expect_equal(ncol(res$betamatrix.valid), 1)
+    expect_equal(colnames(res$betamatrix.valid), "betas cluster.int1")
+})
+
+test_that("glmerSLMA returns the full list without pooled estimates when not combining", {
+    res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D", combine.with.metafor = FALSE)
+
+    expect_length(res, 8)
+    expect_equal(names(res$output.summary), c("cluster.int1", "cluster.int2", "cluster.int3"))
+    expect_null(res$SLMA.pooled.ests.matrix)
 })
 
 test_that("simple glmerSLMA with assign=TRUE", {

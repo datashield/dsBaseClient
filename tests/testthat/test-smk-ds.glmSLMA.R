@@ -349,6 +349,8 @@ test_that("glmSLMA with one server keeps the term names", {
 
     expect_equal(rownames(glmSLMA.res$SLMA.pooled.ests.matrix), c("(Intercept)", "D$LAB_TRIG"))
     expect_equal(rownames(glmSLMA.res$betamatrix.valid), c("(Intercept)", "D$LAB_TRIG"))
+    expect_equal(dim(glmSLMA.res$betamatrix.valid), c(2, 1))
+    expect_equal(colnames(glmSLMA.res$betamatrix.valid), "betas sim1")
 })
 
 test_that("glmSLMA keeps the term names when study 1 fails the disclosure checks", {
@@ -359,6 +361,9 @@ test_that("glmSLMA keeps the term names when study 1 fails the disclosure checks
     glmSLMA.res <- ds.glmSLMA('LAB_TSC~LAB_TRIG', family="gaussian", dataName = "D.small")
 
     expect_equal(glmSLMA.res$num.valid.studies, 2)
+    expect_equal(names(glmSLMA.res$output.summary), c("sim1", "sim2", "sim3"))
+    expect_equal(colnames(glmSLMA.res$betamatrix.valid), c("betas sim2", "betas sim3"))
+    expect_true(all(is.na(glmSLMA.res$betamatrix.all[, "betas sim1"])))
     expect_equal(rownames(glmSLMA.res$betamatrix.all), c("(Intercept)", "LAB_TRIG"))
     expect_equal(rownames(glmSLMA.res$SLMA.pooled.ests.matrix), c("(Intercept)", "LAB_TRIG"))
 
