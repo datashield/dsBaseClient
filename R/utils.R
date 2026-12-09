@@ -327,11 +327,24 @@
 
 #' Print a DataSHIELD model result as the plain list it is
 #'
-#' @param x A model result with class `ds_glm`.
+#' @param x A model result with class `ds_glm`, `ds_glmSLMA`, `ds_lmerSLMA` or `ds_glmerSLMA`.
 #' @param ... Passed to `print()`.
 #' @return `x`, invisibly.
+#' @noRd
 #' @export
 print.ds_glm <- function(x, ...) {
   print(unclass(x), ...)
   invisible(x)
 }
+
+#' @noRd
+#' @export
+print.ds_glmSLMA <- print.ds_glm
+
+#' @noRd
+#' @export
+print.ds_lmerSLMA <- print.ds_glm
+
+#' @noRd
+#' @export
+print.ds_glmerSLMA <- print.ds_glm

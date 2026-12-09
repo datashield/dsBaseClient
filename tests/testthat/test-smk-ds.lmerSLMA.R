@@ -29,6 +29,8 @@ test_that("setup", {
 test_that("simple lmerSLMA", {
     res <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', dataName = "D")
 
+    expect_equal(class(res), c("ds_lmerSLMA", "list"))
+    expect_false(any(grepl('attr(,"class")', capture.output(print(res)), fixed = TRUE)))
     expect_length(res, 8)
 })
 

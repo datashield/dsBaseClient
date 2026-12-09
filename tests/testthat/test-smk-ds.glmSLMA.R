@@ -29,6 +29,8 @@ test_that("setup", {
 test_that("simple glmSLMA, gaussian", {
     glmSLMA.res <- ds.glmSLMA('D$LAB_TSC~D$LAB_TRIG', family="gaussian")
 
+    expect_equal(class(glmSLMA.res), c("ds_glmSLMA", "list"))
+    expect_false(any(grepl('attr(,"class")', capture.output(print(glmSLMA.res)), fixed = TRUE)))
     expect_length(glmSLMA.res, 7)
     expect_equal(glmSLMA.res$num.valid.studies, 3)
     expect_equal(names(glmSLMA.res$output.summary)[1:3], c("sim1", "sim2", "sim3"))

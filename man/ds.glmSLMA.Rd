@@ -78,6 +78,7 @@ reported separately by study included in a list object called \code{output.summa
 a series of other list objects that represent inferences aggregated across studies.
 The elements of \code{output.summary} and the columns of the matrices are named
 by the server names in \code{datasources}.
+The list has class \code{ds_glmSLMA}.
 
 the study specific items include:
 

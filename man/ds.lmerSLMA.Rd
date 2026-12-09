@@ -92,7 +92,7 @@ In this case, only non-disclosive elements are returned from each study separate
 The list of elements returned by \code{ds.lmerSLMA} is mentioned below:
 
 \code{ds.lmerSLMA} returns a list of  elements mentioned 
-below separately for each study.
+below separately for each study. The list has class \code{ds_lmerSLMA}.
 
 \code{coefficients}: a matrix with 5 columns:
    \describe{
