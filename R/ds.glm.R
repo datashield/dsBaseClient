@@ -172,8 +172,11 @@
 #' potentially disclosive elements
 #' such as individual-level residuals and linear predictor values are blocked. 
 #' In this case, only non-disclosive elements are returned from each study separately.
-#' 
-#' The list of elements returned by \code{ds.glm} is mentioned below: 
+#'
+#' The list has class \code{ds_glm}. The function stops with an error if the model does
+#' not converge within \code{maxit} iterations.
+#'
+#' The list of elements returned by \code{ds.glm} is mentioned below:
 #' 
 #' @return \code{Nvalid}: total number of valid observational units across all studies.
 #' @return \code{Nmissing}: total number of observational units across all studies with at least
@@ -684,9 +687,8 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
             output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
         )
 
-#   class(glmds) <- 'glmds'
 
-        return(glmds)
+        return(.newDsModel(glmds, "glm"))
 	}
 
     if(viewVarCov & viewCor){
@@ -707,8 +709,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         df=(nsubs.total-length(beta.vect.next)),
 			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
                  )
-#   class(glmds) <- 'glmds'
-			return(glmds)
+			return(.newDsModel(glmds, "glm"))
     }
 	if(!viewVarCov & viewCor){
 	      glmds <- list(
@@ -727,7 +728,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         df=(nsubs.total-length(beta.vect.next)),
 		        output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
                 )
-        return(glmds)
+        return(.newDsModel(glmds, "glm"))
     }
 
 
@@ -748,12 +749,11 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         df=(nsubs.total-length(beta.vect.next)),
 			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
                 )
-        return(glmds)
+        return(.newDsModel(glmds, "glm"))
     }
 
   } else {
-    cli_warn(c("The model didn't converge after {maxit} iterations.", "i" = "Increase {.arg maxit} if necessary."))
-    return(NULL)
+    cli_abort(c("The model didn't converge after {maxit} iterations.", "i" = "Increase {.arg maxit} if necessary."))
   }
 
 }

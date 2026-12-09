@@ -69,6 +69,9 @@ potentially disclosive elements
 such as individual-level residuals and linear predictor values are blocked. 
 In this case, only non-disclosive elements are returned from each study separately.
 
+The list has class \code{ds_glm}. The function stops with an error if the model does
+not converge within \code{maxit} iterations.
+
 The list of elements returned by \code{ds.glm} is mentioned below:
 
 \code{Nvalid}: total number of valid observational units across all studies.

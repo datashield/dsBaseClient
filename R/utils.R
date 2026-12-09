@@ -313,3 +313,25 @@
   }
   cli::format_inline("{.obj_type_friendly {x}}")
 }
+
+#' Mark a model result with its DataSHIELD model class
+#'
+#' @param x A list holding model results.
+#' @param type The model function that returned `x`, such as `"glm"`.
+#' @return `x`, with the class `ds_<type>` placed before its existing classes.
+#' @noRd
+.newDsModel <- function(x, type) {
+  class(x) <- c(paste0("ds_", type), class(x))
+  x
+}
+
+#' Print a DataSHIELD model result as the plain list it is
+#'
+#' @param x A model result with class `ds_glm`.
+#' @param ... Passed to `print()`.
+#' @return `x`, invisibly.
+#' @export
+print.ds_glm <- function(x, ...) {
+  print(unclass(x), ...)
+  invisible(x)
+}
