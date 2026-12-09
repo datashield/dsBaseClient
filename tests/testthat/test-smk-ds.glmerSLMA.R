@@ -65,6 +65,14 @@ test_that("simple glmerSLMA", {
 })
 
 
+test_that("glmerSLMA with one server keeps the term names", {
+    res.all <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D")
+    res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D", datasources = ds.test_env$connections[1])
+
+    expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
+    expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+})
+
 test_that("simple glmerSLMA with assign=TRUE", {
     res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", assign=TRUE, newobj="glmerSLMA.assigned", dataName = "D")
 

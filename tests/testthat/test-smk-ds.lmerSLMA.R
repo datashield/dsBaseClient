@@ -48,6 +48,14 @@ test_that("alternative formulae for nested groups", {
 })
 
 
+test_that("lmerSLMA with one server keeps the term names", {
+    res.all <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', dataName = "D")
+    res <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', dataName = "D", datasources = ds.test_env$connections[1])
+
+    expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
+    expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+})
+
 test_that("server side error", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idSurgery)', dataName = 'D', optimizer = 'nloptwrap')
     expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")

@@ -673,8 +673,9 @@ for(v in 1:numstudies){
   ses.study.names.list<-c(ses.study.names.list,paste0("ses study ",as.character(v)))
 }
 
-dimnames(betamatrix)<-list(dimnames(study.summary[[1]]$coefficients)[[1]], betas.study.names.list)
-dimnames(sematrix)<-list(dimnames(study.summary[[1]]$coefficients)[[1]], ses.study.names.list)
+coefficient.names<-rownames(study.summary[[study.include.in.analysis[1]]]$coefficients)
+dimnames(betamatrix)<-list(coefficient.names, betas.study.names.list)
+dimnames(sematrix)<-list(coefficient.names, ses.study.names.list)
 
 output.summary.text<-paste0("list(")
 
@@ -731,8 +732,8 @@ if(!is.na(beta.matrix.for.SLMA[1,ut])&&!is.null(beta.matrix.for.SLMA[1,ut]))
 betamatrix.all<-beta.matrix.for.SLMA
 sematrix.all<-se.matrix.for.SLMA
 
-betamatrix.valid<-beta.matrix.for.SLMA[,usecols]
-sematrix.valid<-se.matrix.for.SLMA[,usecols]
+betamatrix.valid<-beta.matrix.for.SLMA[,usecols,drop=FALSE]
+sematrix.valid<-se.matrix.for.SLMA[,usecols,drop=FALSE]
 
 #CHECK FOR MATCHED PARAMETERS
 

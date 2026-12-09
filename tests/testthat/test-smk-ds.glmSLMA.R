@@ -343,6 +343,13 @@ test_that("simple glmSLMA, poisson-assigned", {
                           "str.medi.lpd", "num.medi.lpd", "str.gender", "num.gender", "str.dis.diab", "num.dis.diab"))
 })
 
+test_that("glmSLMA with one server keeps the term names", {
+    glmSLMA.res <- ds.glmSLMA('D$LAB_TSC~D$LAB_TRIG', family="gaussian", datasources=ds.test_env$connections[1])
+
+    expect_equal(rownames(glmSLMA.res$SLMA.pooled.ests.matrix), c("(Intercept)", "D$LAB_TRIG"))
+    expect_equal(rownames(glmSLMA.res$betamatrix.valid), c("(Intercept)", "D$LAB_TRIG"))
+})
+
 test_that("fails if the object does not exist", {
     expect_error(
         ds.glmSLMA(formula = "LAB_TSC~LAB_TRIG", family = "gaussian", dataName = "nonexistent_object"),
