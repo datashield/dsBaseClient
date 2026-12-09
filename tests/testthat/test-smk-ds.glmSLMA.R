@@ -350,6 +350,20 @@ test_that("glmSLMA with one server keeps the term names", {
     expect_equal(rownames(glmSLMA.res$betamatrix.valid), c("(Intercept)", "D$LAB_TRIG"))
 })
 
+test_that("glmSLMA keeps the term names when study 1 fails the disclosure checks", {
+    ds.assign(toAssign = "D", newobj = "D.small", datasources = ds.test_env$connections[2:3])
+    ds.dataFrameSubset(df.name = "D", V1.name = "D$LAB_TSC", V2.name = "9.5", Boolean.operator = ">",
+                       keep.NAs = FALSE, newobj = "D.small", datasources = ds.test_env$connections[1])
+
+    glmSLMA.res <- ds.glmSLMA('LAB_TSC~LAB_TRIG', family="gaussian", dataName = "D.small")
+
+    expect_equal(glmSLMA.res$num.valid.studies, 2)
+    expect_equal(rownames(glmSLMA.res$betamatrix.all), c("(Intercept)", "LAB_TRIG"))
+    expect_equal(rownames(glmSLMA.res$SLMA.pooled.ests.matrix), c("(Intercept)", "LAB_TRIG"))
+
+    ds.rm("D.small")
+})
+
 test_that("fails if the object does not exist", {
     expect_error(
         ds.glmSLMA(formula = "LAB_TSC~LAB_TRIG", family = "gaussian", dataName = "nonexistent_object"),
