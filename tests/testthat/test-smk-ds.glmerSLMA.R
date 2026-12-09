@@ -39,22 +39,22 @@ test_that("test offsets and weights", {
     ds.make('D$incid_rate/D$incid_rate', "some.offsets")
     ds.dataFrame(x=c("D", "some.weights", "some.offsets"), newobj = "D2")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', weights = "some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', offset = "some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', weights = "D2$some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', offset = "D2$some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
 
 })
 
 ## try some different formulae structures?
 test_that("alternative formulae for nested groups", {
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idSurgery/idDoctor)', family='poisson', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idSurgery) +(1|idSurgery:idDoctor)', family='poisson', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
 
 })
 

@@ -428,34 +428,14 @@ ds.glmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.m
   #ANNOTATE OUTPUT MATRICES WITH STUDY INDICATORS#
   ################################################
   
-  study.names.list<-NULL
-  betas.study.names.list<-NULL
-  ses.study.names.list<-NULL
-  
-  
-  
-  for(v in 1:numstudies){
-    
-    study.names.list<-c(study.names.list,paste0("study",as.character(v)))
-    betas.study.names.list<-c(betas.study.names.list,paste0("betas study ",as.character(v)))
-    ses.study.names.list<-c(ses.study.names.list,paste0("ses study ",as.character(v)))
-  }
-  
+  study.names<-names(datasources)
+
   coefficient.names<-if(no.studies.valid) NULL else rownames(study.summary[[study.include.in.analysis[1]]]$coefficients)
-  dimnames(betamatrix)<-list(coefficient.names, betas.study.names.list)
-  dimnames(sematrix)<-list(coefficient.names, ses.study.names.list)
-  
-  output.summary.text<-paste0("list(")
-  
-  for(u in 1:numstudies){
-    output.summary.text<-paste0(output.summary.text,"study",as.character(u),"=study.summary[[",as.character(u),"]],"," ")
-  }
-  
-  output.summary.text.save<-output.summary.text
-  output.summary.text<-paste0(output.summary.text,"input.beta.matrix.for.SLMA=as.matrix(betamatrix),input.se.matrix.for.SLMA=as.matrix(sematrix))")
-  
-  
-  output.summary<-eval(parse(text=output.summary.text))
+  dimnames(betamatrix)<-list(coefficient.names, paste("betas", study.names))
+  dimnames(sematrix)<-list(coefficient.names, paste("ses", study.names))
+
+  names(study.summary)<-study.names
+  output.summary<-c(study.summary, list(input.beta.matrix.for.SLMA=as.matrix(betamatrix), input.se.matrix.for.SLMA=as.matrix(sematrix)))
   #######################END OF ANNOTATION CODE
   
   SLMA.pooled.ests.matrix<-matrix(NA,nrow<-numcoefficients,ncol=6)
@@ -570,13 +550,13 @@ ds.glmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.m
   {
     if(is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
     {
-      full.error.message[q]<-paste0("Study",q,": no convergence error reported")
+      full.error.message[q]<-paste0(study.names[q],": no convergence error reported")
     }
     
     
     if(!is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
     {
-      full.error.message[q]<-paste0("Study",q,": ",output.summary[[q]]$optinfo$conv$lme4$messages)
+      full.error.message[q]<-paste0(study.names[q],": ",output.summary[[q]]$optinfo$conv$lme4$messages)
     }
     
   }
