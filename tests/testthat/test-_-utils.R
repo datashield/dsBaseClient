@@ -101,8 +101,31 @@ test_that(".poolStudyEstimates keeps the coefficient names with one study", {
     betas <- matrix(c(0.5, 1.2), nrow = 2, dimnames = list(c("(Intercept)", "x"), "betas a"))
     ses <- matrix(c(0.1, 0.2), nrow = 2, dimnames = list(c("(Intercept)", "x"), "ses a"))
 
-    pooled <- .poolStudyEstimates(betas, ses)$SLMA.pooled.ests.matrix
+    pooled <- .poolStudyEstimates(betas, ses)
 
-    expect_equal(rownames(pooled), c("(Intercept)", "x"))
-    expect_equal(unname(pooled[, "pooled.ML"]), c(0.5, 1.2))
+    expect_equal(rownames(pooled$SLMA.pooled.ests.matrix), c("(Intercept)", "x"))
+    expect_equal(unname(pooled$SLMA.pooled.ests.matrix[, "pooled.ML"]), c(0.5, 1.2))
+    expect_equal(pooled$SLMA.heterogeneity$coefficient, rep(c("(Intercept)", "x"), each = 3))
+    expect_true(all(pooled$SLMA.heterogeneity$k == 1))
+    expect_equal(pooled$SLMA.heterogeneity$Q, rep(0, 6))
+    expect_equal(pooled$SLMA.heterogeneity$Qp, rep(1, 6))
+})
+
+test_that(".poolStudyEstimates returns one row of statistics per coefficient and method", {
+    betas <- matrix(c(0.5, 1.2, 0.7, 1.0, 0.4, 1.4), nrow = 2, dimnames = list(c("(Intercept)", "x"), c("betas a", "betas b", "betas c")))
+    ses <- matrix(c(0.1, 0.2, 0.15, 0.25, 0.12, 0.3), nrow = 2, dimnames = list(c("(Intercept)", "x"), c("ses a", "ses b", "ses c")))
+
+    pooled <- .poolStudyEstimates(betas, ses)
+    heterogeneity <- pooled$SLMA.heterogeneity
+
+    expect_s3_class(heterogeneity, "data.frame")
+    expect_equal(dim(heterogeneity), c(6, 9))
+    expect_equal(names(heterogeneity), c("coefficient", "method", "k", "z", "p", "tau2", "I2", "Q", "Qp"))
+    expect_equal(heterogeneity$coefficient, rep(c("(Intercept)", "x"), each = 3))
+    expect_equal(heterogeneity$method, rep(c("ML", "REML", "FE"), 2))
+    expect_true(all(heterogeneity$k == 3))
+    expect_equal(heterogeneity$tau2[heterogeneity$method == "FE"], c(0, 0))
+    expect_equal(heterogeneity$Q[1:3], rep(heterogeneity$Q[1], 3))
+    expect_true(all(heterogeneity$p >= 0 & heterogeneity$p <= 1))
+    expect_equal(heterogeneity$z[1], unname(pooled$SLMA.pooled.ests.matrix[1, "pooled.ML"] / pooled$SLMA.pooled.ests.matrix[1, "se.ML"]))
 })

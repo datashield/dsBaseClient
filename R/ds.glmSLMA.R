@@ -707,16 +707,18 @@ if(pool.studies && !coefficient.vectors.match){
 #SLMA UNDER RESTRICTED MAXIMUM LIKELIHOOD (SMLA-REML) AND USING FIXED EFFECTS (SLMA-FE)
 
 SLMA.pooled.ests.matrix<-NULL
+SLMA.heterogeneity<-NULL
 
 if(pool.studies && coefficient.vectors.match){
   pooled<-.poolStudyEstimates(betamatrix.valid, sematrix.valid)
   SLMA.pooled.ests.matrix<-pooled$SLMA.pooled.ests.matrix
+  SLMA.heterogeneity<-pooled$SLMA.heterogeneity
 }
 
   return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,
               betamatrix.all=betamatrix.all,
               sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid, sematrix.valid=sematrix.valid,
-              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix), "dsGlmSLMA"))
+              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix, SLMA.heterogeneity=SLMA.heterogeneity), "dsGlmSLMA"))
 
 }
 
