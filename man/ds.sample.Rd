@@ -11,8 +11,7 @@ ds.sample(
   replace = FALSE,
   prob = NULL,
   newobj = NULL,
-  datasources = NULL,
-  notify.of.progress = FALSE
+  datasources = NULL
 )
 }
 \arguments{
@@ -84,9 +83,6 @@ apply the function solely to e.g. the second server in a set of three,
 the argument can be specified as: e.g. datasources=connections.em[2].
 If you wish to specify the first and third servers in a set you specify:
 e.g. datasources=connections.em[c(1,3)]}
-
-\item{notify.of.progress}{specifies if console output should be produce to indicate
-progress. The default value for notify.of.progress is FALSE.}
 }
 \value{
 the object specified by the <newobj> argument (or default name

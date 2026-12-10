@@ -158,8 +158,6 @@
 #' @param maxit a numeric scalar denoting the maximum number of iterations that are permitted
 #' before \code{ds.glm} declares that the model has failed to converge.
 #' @param CI a numeric value specifying the confidence interval. Default \code{0.95}. 
-#' @param viewIter logical. If TRUE the results of the intermediate iterations are 
-#' printed. If FALSE only final results are shown. Default FALSE.  
 #' @param viewVarCov logical. If TRUE the variance-covariance matrix
 #' of parameter estimates is returned. Default FALSE. 
 #' @param viewCor logical. If TRUE the correlation matrix of
@@ -203,8 +201,6 @@
 #' @return \code{dev}: residual deviance.
 #' @return \code{df}: residual degrees of freedom. \code{nb} residual degrees of freedom + number of
 #'    parameters in model = \code{nsubs}.
-#' @return \code{output.information}: reminder to the user that there 
-#'                                      is more information at the top of the output.
 #' 
 #' 
 #' @return Also, the estimated coefficients and standard errors expanded with estimated confidence intervals
@@ -274,7 +270,6 @@
 #'          checks = FALSE,
 #'          maxit = 20,
 #'          CI = 0.95,
-#'          viewIter = FALSE,
 #'          viewVarCov = FALSE,
 #'          viewCor = FALSE,
 #'          datasources = connections)
@@ -323,7 +318,7 @@
 #' }
 #'
 ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NULL, checks=FALSE, maxit=20, CI=0.95,
-                     viewIter=FALSE, viewVarCov=FALSE, viewCor=FALSE, datasources=NULL){
+                     viewVarCov=FALSE, viewCor=FALSE, datasources=NULL){
 
   datasources <- .resolveDatasources(datasources)
 
@@ -341,7 +336,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
 
   # beginning of optional checks - the process stops if any of these checks fails #
   if(checks){
-    cli_inform("Verifying the variables in the model.")
+    .inform("Verifying the variables in the model.")
     # call the function that checks the variables in the formula are defined (exist) on the server site and are not missing at complete
     glmChecks(formula, data, offset, weights, datasources)
   }else{
@@ -452,7 +447,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
 
     iteration.count<-iteration.count+1
 
-    cli_inform("Iteration {iteration.count}...")
+    .inform("Iteration {iteration.count}...")
 
   # NOW CALL SECOND COMPONENT OF glmDS TO GENERATE SCORE VECTORS AND INFORMATION MATRICES
   cally2 <- call('glmDS2', formula, family, beta.vect.temp, offset, weights, data)
@@ -493,7 +488,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
     Nmissing.total<-Reduce(f="+", .select(study.summary, 'Nmissing'))
     Ntotal.total<-Reduce(f="+", .select(study.summary, 'Ntotal'))
 
-    cli_inform("Current deviance: {dev.total}.")
+    .inform("Current deviance: {dev.total}.")
 
     if(iteration.count==1) {
       # Sum participants only during first iteration.
@@ -529,38 +524,6 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
     if(converge.value<=epsilon)converge.state<-TRUE
     if(converge.value>epsilon)dev.old<-dev.total
 
-    if(viewIter){
-      #For ALL iterations summarise model state after current iteration
-      cli_inform("Summary of model state after iteration {iteration.count}.")
-      cli_inform("Current deviance {dev.total} on {nsubs.total-length(beta.vect.next)} degrees of freedom.")
-      cli_inform("Convergence criterion {converge.state} ({converge.value}).")
-
-      cli_inform("beta: {paste(as.vector(beta.vect.next), collapse = ' ')}")
-
-      cli_inform("Information matrix overall:")
-      cli_verbatim(utils::capture.output(info.matrix.total))
-
-      cli_inform("Score vector overall:")
-      cli_verbatim(utils::capture.output(score.vect.total))
-
-      cli_inform("Current deviance: {dev.total}.")
-    }
-  }
-  if(!viewIter){
-    #For ALL iterations summarise model state after current iteration
-    cli_inform("Summary of model state after iteration {iteration.count}.")
-    cli_inform("Current deviance {dev.total} on {nsubs.total-length(beta.vect.next)} degrees of freedom.")
-    cli_inform("Convergence criterion {converge.state} ({converge.value}).")
-
-    cli_inform("beta: {paste(as.vector(beta.vect.next), collapse = ' ')}")
-
-    cli_inform("Information matrix overall:")
-    cli_verbatim(utils::capture.output(info.matrix.total))
-
-    cli_inform("Score vector overall:")
-    cli_verbatim(utils::capture.output(score.vect.total))
-
-    cli_inform("Current deviance: {dev.total}.")
   }
 
   #If convergence has been obtained, declare final (maximum likelihood) beta vector,
@@ -683,8 +646,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
             formula=formulatext,
             coefficients=model.parameters,
             dev=dev.total,
-            df=(nsubs.total-length(beta.vect.next)),
-            output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+            df=(nsubs.total-length(beta.vect.next))
         )
 
 
@@ -706,8 +668,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                  )
 			return(.newDsModel(glmds, "dsGlm"))
     }
@@ -725,8 +686,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-		        output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                 )
         return(.newDsModel(glmds, "dsGlm"))
     }
@@ -746,8 +706,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                 )
         return(.newDsModel(glmds, "dsGlm"))
     }

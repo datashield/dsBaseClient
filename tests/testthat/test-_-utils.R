@@ -129,3 +129,26 @@ test_that(".poolStudyEstimates returns one row of statistics per coefficient and
     expect_true(all(heterogeneity$p >= 0 & heterogeneity$p <= 1))
     expect_equal(heterogeneity$z[1], unname(pooled$SLMA.pooled.ests.matrix[1, "pooled.ML"] / pooled$SLMA.pooled.ests.matrix[1, "se.ML"]))
 })
+
+# context("utils::.describeConvergence")
+test_that(".describeConvergence keeps every lme4 message and names the study", {
+    converged <- list(optinfo = list(conv = list(lme4 = list())))
+    failed <- list(optinfo = list(conv = list(lme4 = list(messages = c("unable to evaluate scaled gradient", "Model failed to converge")))))
+
+    expect_no_warning(described <- .describeConvergence(list(converged, failed, list()), c("a", "b", "c")))
+    expect_equal(described, c(
+        "a: no convergence error reported",
+        "b: unable to evaluate scaled gradient; Model failed to converge",
+        "c: no convergence error reported"
+    ))
+})
+
+# context("utils::.inform")
+test_that(".inform reports progress only when datashield.verbose is set", {
+    report <- function(step) .inform("Step {step} done.")
+
+    withr::local_options(datashield.verbose = FALSE)
+    expect_no_message(report(1))
+    withr::local_options(datashield.verbose = TRUE)
+    expect_message(report(2), "Step 2 done", class = "datashield_verbose")
+})

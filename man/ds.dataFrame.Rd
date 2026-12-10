@@ -14,7 +14,6 @@ ds.dataFrame(
   DataSHIELD.checks = FALSE,
   newobj = NULL,
   datasources = NULL,
-  notify.of.progress = FALSE,
   classConsistencyCheck = TRUE
 )
 }
@@ -52,9 +51,6 @@ that is stored on the data servers. Default \code{dataframe.newobj}.}
 \item{datasources}{a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login.
 If the \code{datasources} argument is not specified 
 the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.}
-
-\item{notify.of.progress}{specifies if console output should be produced to indicate
-progress. Default is FALSE.}
 
 \item{classConsistencyCheck}{logical. If TRUE, verifies that each input object has the same class across all studies. Default TRUE.}
 }
@@ -114,9 +110,8 @@ Server functions called: \code{classDS}, \code{colnamesDS}, \code{dataFrameDS}
                stringsAsFactors = TRUE, #character variables are converted to a factor 
                completeCases = TRUE, #only rows with not missing values are selected
                DataSHIELD.checks = FALSE,
-               newobj = "df1",
+               newobj = "df1")
                datasources = connections[1], #only the first server is used ("study1")
-               notify.of.progress = FALSE)
 
 
   # Clear the Datashield R sessions and logout

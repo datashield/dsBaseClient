@@ -121,7 +121,7 @@ test_that("setup", {
 # context("ds.lmerSLMA::smk::test phase 2")
 
 test_that("check slope formulae", {
-    res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
+    expect_no_warning(res <- ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1))
 
     expect_length(res, 9)
     expect_length(res$output.summary, 3)
@@ -199,7 +199,7 @@ test_that("check slope formulae", {
 })
 
 test_that("check slope formulae", {
-    res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
+    expect_no_warning(res <- ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1))
 
     expect_length(res, 9)
     expect_length(res$output.summary, 3)

@@ -13,7 +13,6 @@ ds.glm(
   checks = FALSE,
   maxit = 20,
   CI = 0.95,
-  viewIter = FALSE,
   viewVarCov = FALSE,
   viewCor = FALSE,
   datasources = NULL
@@ -48,9 +47,6 @@ of the model. Default FALSE. For more information see \strong{Details}.}
 before \code{ds.glm} declares that the model has failed to converge.}
 
 \item{CI}{a numeric value specifying the confidence interval. Default \code{0.95}.}
-
-\item{viewIter}{logical. If TRUE the results of the intermediate iterations are 
-printed. If FALSE only final results are shown. Default FALSE.}
 
 \item{viewVarCov}{logical. If TRUE the variance-covariance matrix
 of parameter estimates is returned. Default FALSE.}
@@ -110,9 +106,6 @@ The list of elements returned by \code{ds.glm} is mentioned below:
 
 \code{df}: residual degrees of freedom. \code{nb} residual degrees of freedom + number of
    parameters in model = \code{nsubs}.
-
-\code{output.information}: reminder to the user that there 
-                                     is more information at the top of the output.
 
 Also, the estimated coefficients and standard errors expanded with estimated confidence intervals
    with \% coverage specified by \code{ci} argument are returned. 
@@ -318,7 +311,6 @@ Server functions called: \code{glmDS1} and \code{glmDS2}
          checks = FALSE,
          maxit = 20,
          CI = 0.95,
-         viewIter = FALSE,
          viewVarCov = FALSE,
          viewCor = FALSE,
          datasources = connections)

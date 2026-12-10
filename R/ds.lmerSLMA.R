@@ -104,8 +104,6 @@
 #' the parameter estimates. If \eqn{verbose > 1} the output is generated during the individual penalized 
 #' iteratively reweighted least squares (PIRLS) steps. Default \code{verbose} 
 #'  value is 0 which means no additional output. 
-#' @param notify.of.progress specifies if console output should be produced to indicate
-#' progress. Default FALSE.
 #' @param assign a logical, indicates whether the function will call a second server-side function
 #' (an assign) in order to save the regression outcomes (i.e. a lmerMod object) on each server.
 #' Default FALSE.
@@ -216,7 +214,7 @@
 #' @export
 ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.metafor=TRUE,dataName=NULL,
                        checks=FALSE, datasources=NULL, REML=TRUE, control_type = NULL, 
-                      control_value = NULL, optimizer = NULL, verbose = 0, notify.of.progress=FALSE,
+                      control_value = NULL, optimizer = NULL, verbose = 0,
                       assign=FALSE, newobj=NULL){
 
   datasources <- .resolveDatasources(datasources)
@@ -235,7 +233,7 @@ ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.me
   
   # beginning of optional checks - the process stops if any of these checks fails #
   if(checks){
-    cli_inform("Verifying the variables in the model.")
+    .inform("Verifying the variables in the model.")
     # call the function that checks the variables in the formula are defined (exist) on the server site and are not missing at complete
     
     glmChecks(formula, dataName, offset, weights, datasources)
@@ -289,9 +287,7 @@ ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.me
     
     newobj <- .resolveNewobjName(newobj, "new.lmer.obj")
     
-    if (notify.of.progress) {
-        cli_inform("Saving server-side lmerMod object as {.val {newobj}}.")
-    }
+    .inform("Saving server-side lmerMod object as {.val {newobj}}.")
     
     calltext.2 <- call('lmerSLMADS.assign', formula, offset, weights, dataName, REML,
                        control_type, control_value.transmit, optimizer, verbose)
@@ -324,30 +320,12 @@ ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.me
 
   }
 
-  if (notify.of.progress)
+  if(!all.studies.valid)
   {
-    if(!all.studies.valid)
+    for(sse in study.with.errors)
     {
-      for(sse in study.with.errors)
-      {
-        cli_inform("Error report from second server-side function for {.val {names(datasources)[sse]}}.")
-        cli_verbatim(unlist(study.summary[[sse]][[1]]))
-        cli_verbatim(unlist(study.summary[[sse]][[2]]))
-
-        num.messages<-length(study.summary[[sse]])-2
-        for(m in 1:num.messages)
-        {
-          if(!is.null(unlist(study.summary[[sse]][[2+m]])))
-          {
-            cli_verbatim(as.character(unlist(study.summary[[sse]][[2+m]])))
-          }
-        }
-      }
-    }
-
-    if(all.studies.valid)
-    {
-      cli_inform(c("All studies passed disclosure tests.", "i" = "Check for convergence warnings in the study summaries."))
+      cli_inform("Error report from second server-side function for {.val {names(datasources)[sse]}}.")
+      cli_verbatim(unlist(Filter(is.character, study.summary[[sse]])))
     }
   }
 
@@ -434,41 +412,13 @@ ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.me
     SLMA.heterogeneity<-pooled$SLMA.heterogeneity
   }
 
-test.error.message<-FALSE
-full.error.message<-rep("",numstudies)
+full.error.message<-.describeConvergence(output.summary, study.names)
 
 
-for(q in 1:numstudies)
-{
-if(!is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-	test.error.message<-TRUE
-	}
-}  
-
-for(q in 1:numstudies)
-{
-	if(is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-	full.error.message[q]<-paste0(study.names[q],": no convergence error reported")
-	}
-	
-	
-	if(!is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-		full.error.message[q]<-paste0(study.names[q],": ",output.summary[[q]]$optinfo$conv$lme4$messages)
-	}
-		
-}
-
-
-  if (notify.of.progress)
+  .inform("Convergence information:")
+  for(r in 1:numstudies)
   {
-    cli_inform("Convergence information:")
-    for(r in 1:numstudies)
-    {
-      cli_inform("{full.error.message[r]}")
-    }
+    .inform("{full.error.message[r]}")
   }
 
   return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,betamatrix.all=betamatrix.all,sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid,sematrix.valid=sematrix.valid,

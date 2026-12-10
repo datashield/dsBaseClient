@@ -126,7 +126,7 @@ test_that("setup", {
 # context("ds.glmerSLMA::smk::test - phase 2")
 
 test_that("check slope formulae - 1", {
-    res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1)
+    expect_no_warning(res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1))
 
     expect_length(res, 9)
     expect_length(res$output.summary, 3)
@@ -204,7 +204,7 @@ test_that("check slope formulae - 1", {
 })
 
 test_that("check slope formulae - 2", {
-    res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1)
+    expect_no_warning(res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1))
 
     expect_length(res, 9)
     expect_length(res$output.summary, 3)

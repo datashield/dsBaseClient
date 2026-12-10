@@ -179,8 +179,6 @@
 #' @param maxit a numeric scalar denoting the maximum number of iterations that
 #' are permitted before \code{ds.glmSLMA} declares that the model has failed to converge. 
 #' For more information see \strong{Details}.
-#' @param notify.of.progress specifies if console output should be produced to indicate
-#' progress. Default FALSE.
 #' @param datasources a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login. 
 #' If the \code{datasources} argument is not specified
 #' the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.
@@ -380,7 +378,7 @@
 #'
 #' @export
 ds.glmSLMA<-function(formula=NULL, family=NULL, offset=NULL, weights=NULL, combine.with.metafor=TRUE,
-	newobj=NULL,dataName=NULL,checks=FALSE, maxit=30, notify.of.progress=FALSE, datasources=NULL) {
+	newobj=NULL,dataName=NULL,checks=FALSE, maxit=30, datasources=NULL) {
 
   datasources <- .resolveDatasources(datasources)
 
@@ -441,7 +439,7 @@ ds.glmSLMA<-function(formula=NULL, family=NULL, offset=NULL, weights=NULL, combi
   
   # beginning of optional checks - the process stops if any of these checks fails #
   if(checks){
-    cli_inform("Verifying the variables in the model.")
+    .inform("Verifying the variables in the model.")
     # call the function that checks the variables in the formula are defined (exist) on the server site and are not missing at complete
 
    glmChecks(formula, dataName, offset, weights, datasources)
@@ -577,9 +575,7 @@ if(at.least.one.study.data.error)
 # if no value specified for glm output object, then specify a default
 		newobj <- .resolveNewobjName(newobj, "new.glm.obj")
 
-   if (notify.of.progress) {
-       cli_inform("Saving server-side glm object as {.val {newobj}}.")
-   }
+   .inform("Saving server-side glm object as {.val {newobj}}.")
 
    calltext.2 <- call('glmSLMADS.assign', formula, family, offset, weights, dataName)
 

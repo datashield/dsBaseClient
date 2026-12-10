@@ -29,7 +29,7 @@ test_that("setup", {
 test_that("glm_gaussian", {
     res <- ds.glm("D$survtime~1+D$time.id+D$female", family="poisson", checks=FALSE)
 
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 6299)
     expect_equal(res$Nmissing, 89)
     expect_equal(res$Ntotal, 6388)
@@ -48,14 +48,13 @@ test_that("glm_gaussian", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 3522.598, tolerance=0.00001)
     expect_equal(res$df, 6296)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 # context("ds.glm::smk::poisson, with check")
 test_that("glm_gaussian, which check", {
     expect_no_warning(res <- ds.glm("D$survtime~1+D$time.id+D$female", family="poisson", checks=TRUE), message = "NAs introduced by coercion")
 
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 6299)
     expect_equal(res$Nmissing, 89)
     expect_equal(res$Ntotal, 6388)
@@ -74,7 +73,6 @@ test_that("glm_gaussian, which check", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 3522.598, tolerance=0.00001)
     expect_equal(res$df, 6296)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 #
