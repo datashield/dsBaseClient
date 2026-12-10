@@ -39,22 +39,22 @@ test_that("test offsets and weights", {
     ds.make('D$incid_rate/D$incid_rate', "some.offsets")
     ds.dataFrame(x=c("D", "some.weights", "some.offsets"), newobj = "D2")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', weights = "some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', offset = "some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', weights = "D2$some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family='poisson', offset = "D2$some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
 
 })
 
 ## try some different formulae structures?
 test_that("alternative formulae for nested groups", {
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idSurgery/idDoctor)', family='poisson', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idSurgery) +(1|idSurgery:idDoctor)', family='poisson', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
 
 })
 
@@ -64,6 +64,24 @@ test_that("simple glmerSLMA", {
     expect_length(res, 8)
 })
 
+
+test_that("glmerSLMA with one server keeps the term names", {
+    res.all <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D")
+    res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D", datasources = ds.test_env$connections[1])
+
+    expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
+    expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+    expect_equal(ncol(res$betamatrix.valid), 1)
+    expect_equal(colnames(res$betamatrix.valid), "betas cluster.int1")
+})
+
+test_that("glmerSLMA returns the full list without pooled estimates when not combining", {
+    res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", dataName = "D", combine.with.metafor = FALSE)
+
+    expect_length(res, 8)
+    expect_equal(names(res$output.summary), c("cluster.int1", "cluster.int2", "cluster.int3"))
+    expect_null(res$SLMA.pooled.ests.matrix)
+})
 
 test_that("simple glmerSLMA with assign=TRUE", {
     res <- ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', family="poisson", assign=TRUE, newobj="glmerSLMA.assigned", dataName = "D")
@@ -106,7 +124,7 @@ test_that("check slope formulae - 1", {
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")
@@ -178,7 +196,7 @@ test_that("check slope formulae - 2", {
     res = ds.glmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', family='poisson', dataName = 'D', control_type = 'check.conv.grad', control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")

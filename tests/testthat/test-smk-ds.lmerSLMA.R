@@ -37,23 +37,35 @@ test_that("simple lmerSLMA", {
 ## try some different formulae structures?
 test_that("alternative formulae for nested groups", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idSurgery/idDoctor)', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idSurgery) +(1|idSurgery:idDoctor)', dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     # different behaviour for normal DS versus DSLite...
     #res = ds.lmerSLMA(formula = 'D$BMI ~ D$trtGrp + D$Male + (1|D$idSurgery)')
-    #expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    #expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', dataName = "D", combine.with.metafor = FALSE)
-    expect_length(res, 5)
+    expect_length(res, 8)
+    expect_equal(names(res$output.summary), c("cluster.int1", "cluster.int2", "cluster.int3"))
+    expect_null(res$SLMA.pooled.ests.matrix)
 })
 
 
+test_that("lmerSLMA with one server keeps the term names", {
+    res.all <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', dataName = "D")
+    res <- ds.lmerSLMA(formula = 'incid_rate ~ trtGrp + Male + (1|idDoctor)', dataName = "D", datasources = ds.test_env$connections[1])
+
+    expect_equal(rownames(res$SLMA.pooled.ests.matrix), rownames(res.all$SLMA.pooled.ests.matrix))
+    expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
+    expect_equal(ncol(res$betamatrix.valid), 1)
+    expect_equal(colnames(res$betamatrix.valid), "betas cluster.int1")
+})
+
 test_that("server side error", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idSurgery)', dataName = 'D', optimizer = 'nloptwrap')
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     expect_error(ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idSurgery)', dataName = 'D', optimizer = 'not_this_one'), "must be \"nloptwrap\"")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', dataName = "D", REML = FALSE)
-    expect_equal(res$output.summary$study1$methTitle, "Linear mixed model fit by maximum likelihood ")
+    expect_equal(res$output.summary$cluster.int1$methTitle, "Linear mixed model fit by maximum likelihood ")
 })
 
 test_that("test offsets and weights", {
@@ -61,13 +73,13 @@ test_that("test offsets and weights", {
     ds.make('D$BMI/D$BMI', "some.offsets")
     ds.dataFrame(x=c("D", "some.weights", "some.offsets"), newobj = "D2")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', weights = "some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', offset = "some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', weights = "D2$some.weights", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', offset = "D2$some.offsets", dataName = "D")
-    expect_equal(res$Convergence.error.message[2], "Study2: no convergence error reported")
+    expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     
 })
 
@@ -107,7 +119,7 @@ test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")
@@ -179,7 +191,7 @@ test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
     expect_length(res, 8)
-    expect_length(res$output.summary, 5)
+    expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
     expect_equal(class(res$num.valid.studies), "numeric")

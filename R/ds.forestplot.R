@@ -50,10 +50,10 @@
 ds.forestplot <- function(mod, variable = NULL, method = "ML", layout = "JAMA"){
   
   # Extract meta-information from mod object
-  betas <- mod$output.summary$input.beta.matrix.for.SLMA
-  ses <- mod$output.summary$input.se.matrix.for.SLMA
+  betas <- mod$betamatrix.valid
+  ses <- mod$sematrix.valid
   variables <- rownames(betas)
-  names <- names(mod$output.summary)[1:mod$num.valid.studies]
+  studies <- sub("^betas ", "", colnames(betas))
   
   if(is.null(variable)){ # If variable is NULL, use first variable that is not the intercept
     if(variables[1] == "(Intercept)"){variable <- variables[2]} else {variable <- variables[1]}
@@ -64,7 +64,7 @@ ds.forestplot <- function(mod, variable = NULL, method = "ML", layout = "JAMA"){
   }
   
   # Perform meta-analysis using the meta package
-  res <- meta::metagen(TE = betas[variable,], seTE = ses[variable,], studlab = names, method.tau = method)
+  res <- meta::metagen(TE = betas[variable,], seTE = ses[variable,], studlab = studies, method.tau = method)
   
   # Plot the resulting forestplot using the meta package
   meta::forest(res, layout = layout)

@@ -53,8 +53,8 @@ test_that("ds.elspline rejects fewer than two knots", {
 })
 
 test_that("ds.forestplot rejects a variable that is not in the model", {
-    betas <- matrix(1, dimnames = list("age", "study1"))
-    mod <- list(num.valid.studies = 1, output.summary = list(study1 = 1, input.beta.matrix.for.SLMA = betas, input.se.matrix.for.SLMA = betas))
+    betas <- matrix(1, dimnames = list("age", "betas study1"))
+    mod <- list(num.valid.studies = 1, betamatrix.valid = betas, sematrix.valid = betas)
     expect_error(ds.forestplot(mod, variable = "bmi"), "not \"bmi\"")
 })
 
