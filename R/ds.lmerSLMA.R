@@ -434,32 +434,7 @@ ds.lmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.me
     SLMA.heterogeneity<-pooled$SLMA.heterogeneity
   }
 
-test.error.message<-FALSE
-full.error.message<-rep("",numstudies)
-
-
-for(q in 1:numstudies)
-{
-if(!is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-	test.error.message<-TRUE
-	}
-}  
-
-for(q in 1:numstudies)
-{
-	if(is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-	full.error.message[q]<-paste0(study.names[q],": no convergence error reported")
-	}
-	
-	
-	if(!is.null(output.summary[[q]]$optinfo$conv$lme4$messages))
-	{
-		full.error.message[q]<-paste0(study.names[q],": ",output.summary[[q]]$optinfo$conv$lme4$messages)
-	}
-		
-}
+full.error.message<-.describeConvergence(output.summary, study.names)
 
 
   if (notify.of.progress)

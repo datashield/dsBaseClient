@@ -129,3 +129,16 @@ test_that(".poolStudyEstimates returns one row of statistics per coefficient and
     expect_true(all(heterogeneity$p >= 0 & heterogeneity$p <= 1))
     expect_equal(heterogeneity$z[1], unname(pooled$SLMA.pooled.ests.matrix[1, "pooled.ML"] / pooled$SLMA.pooled.ests.matrix[1, "se.ML"]))
 })
+
+# context("utils::.describeConvergence")
+test_that(".describeConvergence keeps every lme4 message and names the study", {
+    converged <- list(optinfo = list(conv = list(lme4 = list())))
+    failed <- list(optinfo = list(conv = list(lme4 = list(messages = c("unable to evaluate scaled gradient", "Model failed to converge")))))
+
+    expect_no_warning(described <- .describeConvergence(list(converged, failed, list()), c("a", "b", "c")))
+    expect_equal(described, c(
+        "a: no convergence error reported",
+        "b: unable to evaluate scaled gradient; Model failed to converge",
+        "c: no convergence error reported"
+    ))
+})
