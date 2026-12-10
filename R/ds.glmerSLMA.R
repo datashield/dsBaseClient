@@ -482,24 +482,8 @@ ds.glmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.with.m
   SLMA.pooled.ests.matrix<-NULL
 
   if(pool.studies && coefficient.vectors.match){
-    SLMA.pooled.ests.matrix<-matrix(NA,nrow=numcoefficients,ncol=6)
-  dimnames(SLMA.pooled.ests.matrix)<-list(dimnames(betamatrix.valid)[[1]],
-                                          c("pooled.ML","se.ML","pooled.REML","se.REML","pooled.FE","se.FE"))
-  
-  for(p in 1:numcoefficients){
-      rma.ML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="ML")
-      rma.REML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="REML")
-      rma.FE<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="FE")
-    
-    SLMA.pooled.ests.matrix[p,1]<-rma.ML$beta
-    SLMA.pooled.ests.matrix[p,2]<-rma.ML$se
-    
-    SLMA.pooled.ests.matrix[p,3]<-rma.REML$beta
-    SLMA.pooled.ests.matrix[p,4]<-rma.REML$se
-    
-    SLMA.pooled.ests.matrix[p,5]<-rma.FE$beta
-    SLMA.pooled.ests.matrix[p,6]<-rma.FE$se
-      }
+    pooled<-.poolStudyEstimates(betamatrix.valid, sematrix.valid)
+    SLMA.pooled.ests.matrix<-pooled$SLMA.pooled.ests.matrix
   }
   
   test.error.message<-FALSE

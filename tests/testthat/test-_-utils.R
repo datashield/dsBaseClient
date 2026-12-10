@@ -75,3 +75,34 @@ test_that(".checkOffsetInFormula rejects offset() and weights() terms in the for
     expect_error(.checkOffsetInFormula("y~x+weights(w)"), "can't contain `offset\\(\\)` or `weights\\(\\)`") # nolint: nonportable_path_linter. Regex, not a file path
     expect_error(.checkOffsetInFormula(y ~ x + offset(z)), "Found `offset\\(z\\)`") # nolint: nonportable_path_linter. Regex, not a file path
 })
+
+# context("utils::.poolStudyEstimates")
+test_that(".poolStudyEstimates reproduces the original pooling matrix", {
+    betas <- matrix(c(0.5, 1.2, 0.7, 1.0, 0.4, 1.4), nrow = 2, dimnames = list(c("(Intercept)", "x"), c("betas a", "betas b", "betas c")))
+    ses <- matrix(c(0.1, 0.2, 0.15, 0.25, 0.12, 0.3), nrow = 2, dimnames = list(c("(Intercept)", "x"), c("ses a", "ses b", "ses c")))
+    expected <- matrix(NA, nrow = 2, ncol = 6)
+    dimnames(expected) <- list(dimnames(betas)[[1]], c("pooled.ML", "se.ML", "pooled.REML", "se.REML", "pooled.FE", "se.FE"))
+    for (p in 1:2) {
+        rma.ML <- metafor::rma(yi = betas[p, ], sei = ses[p, ], method = "ML")
+        rma.REML <- metafor::rma(yi = betas[p, ], sei = ses[p, ], method = "REML")
+        rma.FE <- metafor::rma(yi = betas[p, ], sei = ses[p, ], method = "FE")
+        expected[p, 1] <- rma.ML$beta
+        expected[p, 2] <- rma.ML$se
+        expected[p, 3] <- rma.REML$beta
+        expected[p, 4] <- rma.REML$se
+        expected[p, 5] <- rma.FE$beta
+        expected[p, 6] <- rma.FE$se
+    }
+
+    expect_identical(.poolStudyEstimates(betas, ses)$SLMA.pooled.ests.matrix, expected)
+})
+
+test_that(".poolStudyEstimates keeps the coefficient names with one study", {
+    betas <- matrix(c(0.5, 1.2), nrow = 2, dimnames = list(c("(Intercept)", "x"), "betas a"))
+    ses <- matrix(c(0.1, 0.2), nrow = 2, dimnames = list(c("(Intercept)", "x"), "ses a"))
+
+    pooled <- .poolStudyEstimates(betas, ses)$SLMA.pooled.ests.matrix
+
+    expect_equal(rownames(pooled), c("(Intercept)", "x"))
+    expect_equal(unname(pooled[, "pooled.ML"]), c(0.5, 1.2))
+})
