@@ -318,33 +318,21 @@
 #'
 #' @param x A list holding model results.
 #' @param className The class of the model function that returned `x`, such as `"dsGlm"`.
-#' @return `x`, with `className` placed before its existing classes.
+#' @return `x`, with `className` and then `dsModel` placed before its existing classes.
 #' @noRd
 .newDsModel <- function(x, className) {
-  class(x) <- c(className, class(x))
+  class(x) <- c(className, "dsModel", class(x))
   x
 }
 
 #' Print a DataSHIELD model result as the plain list it is
 #'
-#' @param x A model result with class `dsGlm`, `dsGlmSLMA`, `dsLmerSLMA` or `dsGlmerSLMA`.
+#' @param x A model result with class `dsModel`.
 #' @param ... Passed to `print()`.
 #' @return `x`, invisibly.
 #' @noRd
 #' @export
-print.dsGlm <- function(x, ...) {
+print.dsModel <- function(x, ...) {
   print(unclass(x), ...)
   invisible(x)
 }
-
-#' @noRd
-#' @export
-print.dsGlmSLMA <- print.dsGlm
-
-#' @noRd
-#' @export
-print.dsLmerSLMA <- print.dsGlm
-
-#' @noRd
-#' @export
-print.dsGlmerSLMA <- print.dsGlm
