@@ -26,8 +26,6 @@
 #' @param datasources a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login. 
 #' If the \code{datasources} argument is not specified
 #' the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.
-#' @param notify.of.progress specifies if console output should be produced to indicate
-#' progress. Default FALSE.
 #' @return \code{ds.rbind} returns a matrix combining the rows of the
 #' R objects specified in the function
 #' which is written to the server-side.
@@ -68,9 +66,8 @@
 #'            DataSHIELD.checks = FALSE,
 #'            force.colnames = NULL,
 #'            newobj = "D.rbind", # name for the output object that is stored in the data servers
-#'            datasources = connections, # All servers are used 
+#'            datasources = connections) # All servers are used
 #'                                       #(see above the connection to the servers)
-#'            notify.of.progress = FALSE)
 #'            
 #'   # Clear the Datashield R sessions and logout  
 #'   datashield.logout(connections) 
@@ -81,7 +78,7 @@
 #' @export
 #'
 ds.rbind<-function(x=NULL, DataSHIELD.checks=FALSE, force.colnames=NULL, newobj=NULL,
-                   datasources=NULL, notify.of.progress=FALSE, classConsistencyCheck=TRUE){
+                   datasources=NULL, classConsistencyCheck=TRUE){
 
   datasources <- .resolveDatasources(datasources)
 
@@ -114,8 +111,7 @@ testclass.var<-x[j]
 calltext1<-call('classDS', testclass.var)
 next.class <- DSI::datashield.aggregate(datasources, calltext1)
 class.vector<-c(class.vector,next.class[[1]])
-if (notify.of.progress)
-    cli_inform("{j} of {length(x)} elements to combine in step 1 of 2.")
+.inform("{j} of {length(x)} elements to combine in step 1 of 2.")
 }
 
 for(j in 1:length(x))
@@ -125,20 +121,17 @@ test.df<-x[j]
 if(class.vector[j]!="data.frame" && class.vector[j]!="matrix")
 	{
 	colname.vector<-c(colname.vector,test.df)
-        if (notify.of.progress)
-            cli_inform("{j} of {length(x)} elements to combine in step 2 of 2.")
+        .inform("{j} of {length(x)} elements to combine in step 2 of 2.")
 	}
 else
 	{
 	  calltext2 <- call('colnamesDS', test.df)
     df.names <- DSI::datashield.aggregate(datasources, calltext2)
 	 colname.vector<-c(colname.vector,df.names[[1]])
-         if (notify.of.progress)
-              cli_inform("{j} of {length(x)} elements to combine in step 2 of 2.")
+         .inform("{j} of {length(x)} elements to combine in step 2 of 2.")
         }
 }
-if (notify.of.progress)
-    cli_inform("Both steps completed.")
+.inform("Both steps completed.")
 
 #CHECK FOR DUPLICATE NAMES IN COLUMN NAME VECTOR AND ADD ".k" TO THE kth REPLICATE
 num.duplicates<-rep(0,length(colname.vector))

@@ -464,14 +464,6 @@ for(ns in 1:numsources.orig)
 if(num.valid.studies==numsources.orig)
 {
     validity.message<-"Data in all studies were valid"
-    if (! table.assign)
-    {
-	    cli_inform("{validity.message}")
-	    for(ns in 1:numsources.orig)
-		{
-		    cli_inform("{.val {names(error.messages)[ns]}}: {error.messages[[ns]]}")
-		}
-    }
 }
 
 #check all tables from all sources have the same number of dimensions

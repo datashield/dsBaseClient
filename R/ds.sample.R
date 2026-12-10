@@ -119,15 +119,13 @@
 #' the argument can be specified as: e.g. datasources=connections.em[2].
 #' If you wish to specify the first and third servers in a set you specify:
 #' e.g. datasources=connections.em[c(1,3)]
-#' @param notify.of.progress specifies if console output should be produce to indicate
-#' progress. The default value for notify.of.progress is FALSE.
 #' @return the object specified by the <newobj> argument (or default name
 #' 'newobj.sample')
 #' which is written to the serverside.
 #' @author Paul Burton, for DataSHIELD Development Team, 15/4/2020
 #' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @export
-ds.sample<-function(x=NULL,  size=NULL, seed.as.integer=NULL, replace=FALSE, prob = NULL, newobj=NULL,datasources=NULL, notify.of.progress=FALSE){
+ds.sample<-function(x=NULL,  size=NULL, seed.as.integer=NULL, replace=FALSE, prob = NULL, newobj=NULL,datasources=NULL){
  
 
   datasources <- .resolveDatasources(datasources)
@@ -173,12 +171,10 @@ single.integer.seed<-c(single.integer.seed,seed.as.integer.study.specific)
 
 
 if(seed.as.text=="NULL"){
-    if (notify.of.progress)
-        cli_inform("No seed set in {.val {names(datasources)[study.id]}}.")
+    .inform("No seed set in {.val {names(datasources)[study.id]}}.")
 
 }
-    if (notify.of.progress)
-      cli_inform("Setting seed {seed.as.text} in {.val {names(datasources)[study.id]}}.")
+    .inform("Setting seed {seed.as.text} in {.val {names(datasources)[study.id]}}.")
 
   ssDS.obj[[study.id]] <- datashield.aggregate(datasources[study.id], call("setSeedDS", seedtext=seed.as.text))
 } 

@@ -17,7 +17,6 @@ ds.lmerSLMA(
   control_value = NULL,
   optimizer = NULL,
   verbose = 0,
-  notify.of.progress = FALSE,
   assign = FALSE,
   newobj = NULL
 )
@@ -69,9 +68,6 @@ For more information see \strong{Details}.}
 the parameter estimates. If \eqn{verbose > 1} the output is generated during the individual penalized 
 iteratively reweighted least squares (PIRLS) steps. Default \code{verbose} 
  value is 0 which means no additional output.}
-
-\item{notify.of.progress}{specifies if console output should be produced to indicate
-progress. Default FALSE.}
 
 \item{assign}{a logical, indicates whether the function will call a second server-side function
 (an assign) in order to save the regression outcomes (i.e. a lmerMod object) on each server.

@@ -19,7 +19,6 @@ ds.glmerSLMA(
   verbose = 0,
   start_theta = NULL,
   start_fixef = NULL,
-  notify.of.progress = FALSE,
   assign = FALSE,
   newobj = NULL
 )
@@ -77,9 +76,6 @@ more control over the optimisation. See \code{glmer()} for more details.}
 
 \item{start_fixef}{a numeric vector of length equal to the number of fixed effects (NB including the intercept). 
 Specify to retain more control over the optimisation. See \code{glmer()} for more details.}
-
-\item{notify.of.progress}{specifies if console output should be produced to indicate
-progress. Default  FALSE.}
 
 \item{assign}{a logical, indicates whether the function will call a second server-side function
 (an assign) in order to save the regression outcomes (i.e. a glmerMod object) on each server.

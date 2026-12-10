@@ -10,7 +10,6 @@ ds.rbind(
   force.colnames = NULL,
   newobj = NULL,
   datasources = NULL,
-  notify.of.progress = FALSE,
   classConsistencyCheck = TRUE
 )
 }
@@ -29,9 +28,6 @@ that is stored on the data servers. Defaults \code{rbind.newobj}.}
 \item{datasources}{a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login. 
 If the \code{datasources} argument is not specified
 the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.}
-
-\item{notify.of.progress}{specifies if console output should be produced to indicate
-progress. Default FALSE.}
 
 \item{classConsistencyCheck}{logical. If TRUE, verifies that each input object has the same class across all studies. Default TRUE.}
 }
@@ -95,9 +91,8 @@ Server functions called: \code{rbindDS}.
            DataSHIELD.checks = FALSE,
            force.colnames = NULL,
            newobj = "D.rbind", # name for the output object that is stored in the data servers
-           datasources = connections, # All servers are used 
+           datasources = connections) # All servers are used
                                       #(see above the connection to the servers)
-           notify.of.progress = FALSE)
            
   # Clear the Datashield R sessions and logout  
   datashield.logout(connections) 

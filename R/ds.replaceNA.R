@@ -119,7 +119,7 @@ ds.replaceNA <- function(x=NULL, forNA=NULL, newobj=NULL, datasources=NULL){
 
   # call the server side function and doo the replacement for each server
   for(i in 1:length(datasources)){
-    cli_inform("Processing {.val {names(datasources)[i]}}...")
+    .inform("Processing {.val {names(datasources)[i]}}...")
     cally <- call("replaceNaDS", x, forNA[[i]])
     DSI::datashield.assign(datasources[i], newobj, cally)
 

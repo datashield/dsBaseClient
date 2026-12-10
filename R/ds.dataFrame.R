@@ -36,8 +36,6 @@
 #' @param datasources a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login.
 #' If the \code{datasources} argument is not specified 
 #' the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}. 
-#' @param notify.of.progress specifies if console output should be produced to indicate
-#' progress. Default is FALSE.
 #' @return \code{ds.dataFrame} returns the object specified by the \code{newobj} argument
 #' which is written to the server-side.
 #' @examples 
@@ -79,9 +77,8 @@
 #'                stringsAsFactors = TRUE, #character variables are converted to a factor 
 #'                completeCases = TRUE, #only rows with not missing values are selected
 #'                DataSHIELD.checks = FALSE,
-#'                newobj = "df1",
+#'                newobj = "df1")
 #'                datasources = connections[1], #only the first server is used ("study1")
-#'                notify.of.progress = FALSE)
 #'
 #'
 #'   # Clear the Datashield R sessions and logout
@@ -90,7 +87,7 @@
 #' @author DataSHIELD Development Team
 #' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @export
-ds.dataFrame <- function(x=NULL, row.names=NULL, check.rows=FALSE, check.names=TRUE, stringsAsFactors=TRUE, completeCases=FALSE, DataSHIELD.checks=FALSE, newobj=NULL, datasources=NULL, notify.of.progress=FALSE, classConsistencyCheck=TRUE){
+ds.dataFrame <- function(x=NULL, row.names=NULL, check.rows=FALSE, check.names=TRUE, stringsAsFactors=TRUE, completeCases=FALSE, DataSHIELD.checks=FALSE, newobj=NULL, datasources=NULL, classConsistencyCheck=TRUE){
 
   datasources <- .resolveDatasources(datasources)
 
@@ -123,32 +120,24 @@ ds.dataFrame <- function(x=NULL, row.names=NULL, check.rows=FALSE, check.names=T
       calltext1 <- call('classDS', testclass.var)
       next.class <- DSI::datashield.aggregate(datasources[std], calltext1)
       class.vector <- c(class.vector, next.class[[1]])
-      if (notify.of.progress){
-        cli_inform("{j} of {length(x)} elements to combine in step 1 of 2 in {.val {names(datasources)[std]}}.")
-      }  
+      .inform("{j} of {length(x)} elements to combine in step 1 of 2 in {.val {names(datasources)[std]}}.")
     }
     for(j in 1:length(x)){
       test.df <- x[j]
       if(class.vector[j]!="data.frame" && class.vector[j]!="matrix"){
         colname.vector <- c(colname.vector, test.df)
-        if (notify.of.progress){
-          cli_inform("{j} of {length(x)} elements to combine in step 2 of 2 in {.val {names(datasources)[std]}}.")
-        }  
+        .inform("{j} of {length(x)} elements to combine in step 2 of 2 in {.val {names(datasources)[std]}}.")
       }else{
         calltext2 <- call('colnamesDS', test.df)
         df.names <- DSI::datashield.aggregate(datasources[std], calltext2)
         colname.vector <- c(colname.vector, df.names[[1]])
-        if (notify.of.progress){
-          cli_inform("{j} of {length(x)} elements to combine in step 2 of 2 in {.val {names(datasources)[std]}}.")
-        }  
+        .inform("{j} of {length(x)} elements to combine in step 2 of 2 in {.val {names(datasources)[std]}}.")
       }
     }
     colname.list[[std]] <- colname.vector
   }
   
-  if (notify.of.progress){
-    cli_inform("Both steps completed in all studies.")
-  }
+  .inform("Both steps completed in all studies.")
   
   # prepare vectors for transmission
   x.names.transmit <- paste(x, collapse=",")

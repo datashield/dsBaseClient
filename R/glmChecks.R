@@ -58,7 +58,7 @@ glmChecks <- function(formula, data, offset, weights, datasources, call=parent.f
   stdnames <- names(datasources)
   for(i in 1:length(elts)){
     if(is.na(suppressWarnings(as.numeric(elts[i])))){ # making sure an eventual intercept term is not included in the checks
-      cli_inform("{elts[i]}...")
+      .inform("{elts[i]}...")
       for(j in 1: length(datasources)){
         # check if the variable is defined on the server site
         myterms <- unlist(strsplit(elts[i], split='$', fixed=TRUE))

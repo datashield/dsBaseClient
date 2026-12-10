@@ -13,7 +13,6 @@ ds.glm(
   checks = FALSE,
   maxit = 20,
   CI = 0.95,
-  viewIter = FALSE,
   viewVarCov = FALSE,
   viewCor = FALSE,
   datasources = NULL
@@ -48,9 +47,6 @@ of the model. Default FALSE. For more information see \strong{Details}.}
 before \code{ds.glm} declares that the model has failed to converge.}
 
 \item{CI}{a numeric value specifying the confidence interval. Default \code{0.95}.}
-
-\item{viewIter}{logical. If TRUE the results of the intermediate iterations are 
-printed. If FALSE only final results are shown. Default FALSE.}
 
 \item{viewVarCov}{logical. If TRUE the variance-covariance matrix
 of parameter estimates is returned. Default FALSE.}
@@ -318,7 +314,6 @@ Server functions called: \code{glmDS1} and \code{glmDS2}
          checks = FALSE,
          maxit = 20,
          CI = 0.95,
-         viewIter = FALSE,
          viewVarCov = FALSE,
          viewCor = FALSE,
          datasources = connections)

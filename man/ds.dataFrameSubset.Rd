@@ -13,8 +13,7 @@ ds.dataFrameSubset(
   rm.cols = NULL,
   keep.NAs = NULL,
   newobj = NULL,
-  datasources = NULL,
-  notify.of.progress = FALSE
+  datasources = NULL
 )
 }
 \arguments{
@@ -45,9 +44,6 @@ object that is stored on the data servers. Default \code{dataframesubset.newobj}
 \item{datasources}{a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login.
 If the \code{datasources}
 the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.}
-
-\item{notify.of.progress}{specifies if console output should be produced to indicate
-progress. Default FALSE.}
 }
 \value{
 \code{ds.dataFrameSubset} returns
@@ -107,9 +103,8 @@ Server functions called: \code{dataFrameSubsetDS1} and \code{dataFrameSubsetDS2}
                      keep.cols = NULL, #All columns are included in the new subset
                      rm.cols = NULL, #All columns are included in the new subset
                      keep.NAs = FALSE, #All rows with NAs are removed
-                     newobj = "new.subset",
+                     newobj = "new.subset")
                      datasources = connections[1],#only the first server is used ("study1")
-                     notify.of.progress = FALSE)
   #Example 2: Include all rows and some columns in the new subset
     #Select complete cases (rows without NA)
     ds.completeCases(x1 = "D",
@@ -127,9 +122,8 @@ Server functions called: \code{dataFrameSubsetDS1} and \code{dataFrameSubsetDS2}
                        keep.cols = c(1:4,10), #only columns 1, 2, 3, 4 and 10 are selected
                        rm.cols = NULL,
                        keep.NAs = FALSE,
-                       newobj = "subset.all.rows",
+                       newobj = "subset.all.rows")
                        datasources = connections, #all servers are used
-                       notify.of.progress = FALSE)                
                      
   # Clear the Datashield R sessions and logout                 
   datashield.logout(connections) 
