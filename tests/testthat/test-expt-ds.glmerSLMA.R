@@ -70,6 +70,16 @@ test_that("linear mixed model with 2 levels of hierarchy",
 #            print(res.server$SLMA.pooled.ests.matrix)
             
             expect_equal(SLMA.pooled.ests.matrix, res.server$SLMA.pooled.ests.matrix, tolerance = 1.0e-5, check.attributes = FALSE)
+            heterogeneity<-NULL
+            for(p in 1:numcoefficients){
+              for(method in c("ML", "REML", "FE")){
+                fit<-metafor::rma(yi=res.server$betamatrix.valid[p,], sei=res.server$sematrix.valid[p,], method=method)
+                heterogeneity<-rbind(heterogeneity, data.frame(k = fit$k, z = fit$zval, p = fit$pval, tau2 = fit$tau2, I2 = fit$I2, Q = fit$QE, Qp = fit$QEp))
+              }
+            }
+            expect_equal(res.server$SLMA.heterogeneity[, c("k", "z", "p", "tau2", "I2", "Q", "Qp")], heterogeneity, check.attributes = FALSE)
+            expect_equal(res.server$SLMA.heterogeneity$coefficient, rep(rownames(res.server$betamatrix.valid), each = 3))
+            expect_equal(res.server$SLMA.heterogeneity$method, rep(c("ML", "REML", "FE"), numcoefficients))
           }
 )
 

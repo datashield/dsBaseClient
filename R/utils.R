@@ -336,3 +336,49 @@ print.dsModel <- function(x, ...) {
   print(unclass(x), ...)
   invisible(x)
 }
+
+#' Pool study-level estimates by meta-analysis
+#'
+#' Runs `metafor::rma()` on each coefficient under maximum likelihood (ML),
+#' restricted maximum likelihood (REML) and fixed effects (FE).
+#'
+#' @param betamatrix A matrix of coefficient estimates with one row per
+#'   coefficient and one column per study.
+#' @param sematrix The matching matrix of standard errors.
+#' @return A list with `SLMA.pooled.ests.matrix`: a matrix with a row per
+#'   coefficient and columns `pooled.ML`, `se.ML`, `pooled.REML`, `se.REML`,
+#'   `pooled.FE` and `se.FE`; and `SLMA.heterogeneity`: a data frame with one
+#'   row per coefficient and method, as built by `.describeRmaFit()`.
+#' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+#' @noRd
+.poolStudyEstimates <- function(betamatrix, sematrix) {
+  estimators <- c("ML", "REML", "FE")
+  coefficient.names <- dimnames(betamatrix)[[1]]
+  pooled <- matrix(NA, nrow = nrow(betamatrix), ncol = 6)
+  dimnames(pooled) <- list(coefficient.names, c("pooled.ML", "se.ML", "pooled.REML", "se.REML", "pooled.FE", "se.FE"))
+  rows <- list()
+  for (p in seq_len(nrow(betamatrix))) {
+    for (m in seq_along(estimators)) {
+      fit <- metafor::rma(yi = betamatrix[p, ], sei = sematrix[p, ], method = estimators[m])
+      pooled[p, 2 * m - 1] <- fit$beta
+      pooled[p, 2 * m] <- fit$se
+      rows[[length(rows) + 1]] <- .describeRmaFit(fit, coefficient.names[p], estimators[m])
+    }
+  }
+  list(SLMA.pooled.ests.matrix = pooled, SLMA.heterogeneity = do.call(rbind, rows))
+}
+
+#' Summarise one meta-analysis fit as a row of statistics
+#'
+#' @param fit An `rma` object from `metafor::rma()`.
+#' @param coefficient The name of the pooled coefficient.
+#' @param method The pooling method: `"ML"`, `"REML"` or `"FE"`.
+#' @return A one-row data frame with columns `coefficient`, `method`, `k` (the
+#'   number of studies pooled), `z` and `p` (test of the pooled estimate), and
+#'   the heterogeneity statistics `tau2`, `I2`, `Q` and `Qp`.
+#' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+#' @noRd
+.describeRmaFit <- function(fit, coefficient, method) {
+  data.frame(coefficient = coefficient, method = method, k = fit$k, z = fit$zval, p = fit$pval,
+             tau2 = fit$tau2, I2 = fit$I2, Q = fit$QE, Qp = fit$QEp, stringsAsFactors = FALSE)
+}

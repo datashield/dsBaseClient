@@ -264,6 +264,15 @@
 #' argument combine.with.metafor is set to FALSE. Then, users can take
 #' the \code{betamatrix.valid} and \code{sematrix.valid} matrices and enter
 #' them into their meta-analysis package of choice.
+#' @return \code{SLMA.heterogeneity}: a data frame with one row per regression
+#' coefficient and pooling method (ML, REML and FE, in that order). Columns
+#' \code{coefficient} and \code{method} identify the row; \code{k} is the number
+#' of studies pooled; \code{z} and \code{p} test the pooled estimate against
+#' zero; \code{tau2} is the between-study variance (zero under FE); \code{I2}
+#' is the percentage of variability due to heterogeneity; \code{Q} and
+#' \code{Qp} are Cochran's Q statistic and its p-value, which do not depend on
+#' the method. It is \code{NULL} whenever \code{SLMA.pooled.ests.matrix} is
+#' \code{NULL}.
 #' @author Paul Burton, for DataSHIELD Development Team 07/07/20
 #' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @examples
@@ -707,32 +716,18 @@ if(pool.studies && !coefficient.vectors.match){
 #SLMA UNDER RESTRICTED MAXIMUM LIKELIHOOD (SMLA-REML) AND USING FIXED EFFECTS (SLMA-FE)
 
 SLMA.pooled.ests.matrix<-NULL
+SLMA.heterogeneity<-NULL
 
 if(pool.studies && coefficient.vectors.match){
-  SLMA.pooled.ests.matrix<-matrix(NA,nrow=numcoefficients,ncol=6)
-  dimnames(SLMA.pooled.ests.matrix)<-list(dimnames(betamatrix.valid)[[1]],
-                                          c("pooled.ML","se.ML","pooled.REML","se.REML","pooled.FE","se.FE"))
-
-  for(p in 1:numcoefficients){
-    rma.ML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="ML")
-    rma.REML<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="REML")
-    rma.FE<-metafor::rma(yi=betamatrix.valid[p,], sei=sematrix.valid[p,], method="FE")
-
-    SLMA.pooled.ests.matrix[p,1]<-rma.ML$beta
-    SLMA.pooled.ests.matrix[p,2]<-rma.ML$se
-
-    SLMA.pooled.ests.matrix[p,3]<-rma.REML$beta
-    SLMA.pooled.ests.matrix[p,4]<-rma.REML$se
-
-    SLMA.pooled.ests.matrix[p,5]<-rma.FE$beta
-    SLMA.pooled.ests.matrix[p,6]<-rma.FE$se
-  }
+  pooled<-.poolStudyEstimates(betamatrix.valid, sematrix.valid)
+  SLMA.pooled.ests.matrix<-pooled$SLMA.pooled.ests.matrix
+  SLMA.heterogeneity<-pooled$SLMA.heterogeneity
 }
 
   return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,
               betamatrix.all=betamatrix.all,
               sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid, sematrix.valid=sematrix.valid,
-              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix), "dsGlmSLMA"))
+              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix, SLMA.heterogeneity=SLMA.heterogeneity), "dsGlmSLMA"))
 
 }
 

@@ -31,7 +31,7 @@ test_that("simple lmerSLMA", {
 
     expect_equal(class(res), c("dsLmerSLMA", "dsModel", "list"))
     expect_false(any(grepl('attr(,"class")', capture.output(print(res)), fixed = TRUE)))
-    expect_length(res, 8)
+    expect_length(res, 9)
 })
 
 
@@ -46,9 +46,10 @@ test_that("alternative formulae for nested groups", {
     #res = ds.lmerSLMA(formula = 'D$BMI ~ D$trtGrp + D$Male + (1|D$idSurgery)')
     #expect_equal(res$Convergence.error.message[2], "cluster.int2: no convergence error reported")
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor)', dataName = "D", combine.with.metafor = FALSE)
-    expect_length(res, 8)
+    expect_length(res, 9)
     expect_equal(names(res$output.summary), c("cluster.int1", "cluster.int2", "cluster.int3"))
     expect_null(res$SLMA.pooled.ests.matrix)
+    expect_null(res$SLMA.heterogeneity)
 })
 
 
@@ -60,6 +61,8 @@ test_that("lmerSLMA with one server keeps the term names", {
     expect_equal(rownames(res$betamatrix.valid), rownames(res.all$betamatrix.valid))
     expect_equal(ncol(res$betamatrix.valid), 1)
     expect_equal(colnames(res$betamatrix.valid), "betas cluster.int1")
+    expect_equal(unique(res$SLMA.heterogeneity$coefficient), rownames(res.all$SLMA.pooled.ests.matrix))
+    expect_true(all(res$SLMA.heterogeneity$k == 1))
 })
 
 test_that("server side error", {
@@ -120,7 +123,7 @@ test_that("setup", {
 test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (1|idSurgery) + (0+trtGrp|idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
-    expect_length(res, 8)
+    expect_length(res, 9)
     expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
@@ -174,6 +177,12 @@ test_that("check slope formulae", {
         expect_true("array" %in% class(res$sematrix.valid))
     }
     expect_length(res$SLMA.pooled.ests.matrix, 18)
+    expect_s3_class(res$SLMA.heterogeneity, "data.frame")
+    expect_equal(dim(res$SLMA.heterogeneity), c(9, 9))
+    expect_equal(res$SLMA.heterogeneity$method, rep(c("ML", "REML", "FE"), 3))
+    expect_equal(res$SLMA.heterogeneity$coefficient, rep(rownames(res$SLMA.pooled.ests.matrix), each = 3))
+    expect_equal(res$SLMA.heterogeneity$tau2[res$SLMA.heterogeneity$method == "FE"], rep(0, 3))
+    expect_equal(res$SLMA.heterogeneity$Q[1:3], rep(res$SLMA.heterogeneity$Q[1], 3))
     if (base::getRversion() < '4.0.0')
     {
         expect_length(class(res$SLMA.pooled.ests.matrix), 1)
@@ -192,7 +201,7 @@ test_that("check slope formulae", {
 test_that("check slope formulae", {
     res = ds.lmerSLMA(formula = 'BMI ~ trtGrp + Male + (1|idDoctor) + (trtGrp||idSurgery)', dataName = 'D', control_type = 'check.conv.grad',control_value = 0.1)
 
-    expect_length(res, 8)
+    expect_length(res, 9)
     expect_length(res$output.summary, 3)
     expect_equal(class(res$output.summary), "list")
     expect_length(res$num.valid.studies, 1)
