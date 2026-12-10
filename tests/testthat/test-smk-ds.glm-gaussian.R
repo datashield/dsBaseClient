@@ -53,6 +53,24 @@ test_that("glm_gaussian", {
     expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
+# context("ds.glm::smk::gaussian, viewVarCov and viewCor")
+test_that("glm_gaussian, viewVarCov and viewCor", {
+    res.varcov <- ds.glm('D$LAB_TSC~D$LAB_TRIG', family="gaussian", checks=FALSE, viewVarCov=TRUE)
+    res.cor <- ds.glm('D$LAB_TSC~D$LAB_TRIG', family="gaussian", checks=FALSE, viewCor=TRUE)
+    res.both <- ds.glm('D$LAB_TSC~D$LAB_TRIG', family="gaussian", checks=FALSE, viewVarCov=TRUE, viewCor=TRUE)
+
+    expect_s3_class(res.varcov, "dsGlm")
+    expect_s3_class(res.cor, "dsGlm")
+    expect_s3_class(res.both, "dsGlm")
+    expect_length(res.varcov, 14)
+    expect_length(res.cor, 14)
+    expect_length(res.both, 15)
+    expect_true(is.matrix(res.varcov$VarCovMatrix))
+    expect_true(is.matrix(res.cor$CorrMatrix))
+    expect_true(is.matrix(res.both$VarCovMatrix))
+    expect_true(is.matrix(res.both$CorrMatrix))
+})
+
 # context("ds.glm::smk::gaussian, with check")
 test_that("glm_gaussian, with check", {
     expect_no_warning(res <- ds.glm('D$LAB_TSC~D$LAB_TRIG', family="gaussian", checks=TRUE), message = "NAs introduced by coercion")
