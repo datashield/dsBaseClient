@@ -42,7 +42,7 @@ test_that("lspline", {
     
     res.mod <- ds.glm(formula = "D$LAB_TRIG~lsplineDS", family='gaussian', datasources=ds.test_env$connections)
     
-    expect_length(res.mod, 13)
+    expect_length(res.mod, 12)
     expect_equal(res.mod$Nvalid, 7477)
     expect_equal(res.mod$Nmissing, 1902)
     expect_equal(res.mod$Ntotal, 9379)
@@ -72,7 +72,6 @@ test_that("lspline", {
     expect_equal(res.mod$coefficients['lsplineDS4','Std. Error'], 0.023139549, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$dev, 16909.8, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$df, 7472)
-    expect_equal(res.mod$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
     
 })
 

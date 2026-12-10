@@ -31,7 +31,7 @@ test_that("glm_gaussian", {
 
     expect_equal(class(res), c("dsGlm", "dsModel", "list"))
     expect_false(any(grepl('attr(,"class")', capture.output(print(res)), fixed = TRUE)))
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 7800)
     expect_equal(res$Nmissing, 1579)
     expect_equal(res$Ntotal, 9379)
@@ -50,7 +50,6 @@ test_that("glm_gaussian", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 8936.32, tolerance=0.00001)
     expect_equal(res$df, 7798)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 # context("ds.glm::smk::gaussian, viewVarCov and viewCor")
@@ -62,9 +61,9 @@ test_that("glm_gaussian, viewVarCov and viewCor", {
     expect_s3_class(res.varcov, "dsGlm")
     expect_s3_class(res.cor, "dsGlm")
     expect_s3_class(res.both, "dsGlm")
-    expect_length(res.varcov, 14)
-    expect_length(res.cor, 14)
-    expect_length(res.both, 15)
+    expect_length(res.varcov, 13)
+    expect_length(res.cor, 13)
+    expect_length(res.both, 14)
     expect_true(is.matrix(res.varcov$VarCovMatrix))
     expect_true(is.matrix(res.cor$CorrMatrix))
     expect_true(is.matrix(res.both$VarCovMatrix))
@@ -75,7 +74,7 @@ test_that("glm_gaussian, viewVarCov and viewCor", {
 test_that("glm_gaussian, with check", {
     expect_no_warning(res <- ds.glm('D$LAB_TSC~D$LAB_TRIG', family="gaussian", checks=TRUE), message = "NAs introduced by coercion")
 
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 7800)
     expect_equal(res$Nmissing, 1579)
     expect_equal(res$Ntotal, 9379)
@@ -94,7 +93,6 @@ test_that("glm_gaussian, with check", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 8936.32, tolerance=0.00001)
     expect_equal(res$df, 7798)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 test_that("fails if the object does not exist", {

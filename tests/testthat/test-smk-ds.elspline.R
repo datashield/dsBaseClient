@@ -42,7 +42,7 @@ test_that("elspline", {
     
     res.mod <- ds.glm(formula = "D$LAB_TRIG~elsplineDS", family='gaussian', datasources=ds.test_env$connections)
     
-    expect_length(res.mod, 13)
+    expect_length(res.mod, 12)
     expect_equal(res.mod$Nvalid, 7477)
     expect_equal(res.mod$Nmissing, 1902)
     expect_equal(res.mod$Ntotal, 9379)
@@ -70,7 +70,6 @@ test_that("elspline", {
     expect_equal(res.mod$coefficients['elsplineDS3','Std. Error'], 0.021359728, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$dev, 16981.52, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$df, 7473)
-    expect_equal(res.mod$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
     
 })
 
@@ -92,7 +91,7 @@ test_that("elspline", {
     
     res.mod <- ds.glm(formula = "D$LAB_TRIG~elsplineDS2", family='gaussian', datasources=ds.test_env$connections)
     
-    expect_length(res.mod, 13)
+    expect_length(res.mod, 12)
     expect_equal(res.mod$Nvalid, 7477)
     expect_equal(res.mod$Nmissing, 1902)
     expect_equal(res.mod$Ntotal, 9379)
@@ -124,7 +123,6 @@ test_that("elspline", {
     expect_equal(res.mod$coefficients['elsplineDS25','Std. Error'], 0.067541719, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$dev, 16876.12, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$df, 7471)
-    expect_equal(res.mod$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
     
 })
 

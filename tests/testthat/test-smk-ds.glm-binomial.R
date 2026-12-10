@@ -29,7 +29,7 @@ test_that("setup", {
 test_that("glm_binomial", {
     res <- ds.glm('D$DIS_DIAB~D$GENDER*D$PM_BMI_CONTINUOUS+D$LAB_HDL', family="binomial", checks=FALSE)
 
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 7485)
     expect_equal(res$Nmissing, 1894)
     expect_equal(res$Ntotal, 9379)
@@ -48,14 +48,13 @@ test_that("glm_binomial", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 1036.031, tolerance=0.00001)
     expect_equal(res$df, 7480)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 # context("ds.glm::smk::binomial, with check")
 test_that("glm_binomial, with check", {
     expect_no_warning(res <- ds.glm('D$DIS_DIAB~D$GENDER*D$PM_BMI_CONTINUOUS+D$LAB_HDL', family="binomial", checks=TRUE), message = "NAs introduced by coercion")
 
-    expect_length(res, 13)
+    expect_length(res, 12)
     expect_equal(res$Nvalid, 7485)
     expect_equal(res$Nmissing, 1894)
     expect_equal(res$Ntotal, 9379)
@@ -74,7 +73,6 @@ test_that("glm_binomial, with check", {
     expect_true("matrix" %in% class(res$coefficients))
     expect_equal(res$dev, 1036.031, tolerance=0.00001)
     expect_equal(res$df, 7480)
-    expect_equal(res$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
 })
 
 #

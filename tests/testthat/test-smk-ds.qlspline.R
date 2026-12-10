@@ -42,7 +42,7 @@ test_that("qlspline", {
     
     res.mod <- ds.glm(formula = "D$LAB_TRIG~qlsplineDS", family='gaussian', datasources=ds.test_env$connections)
     
-    expect_length(res.mod, 13)
+    expect_length(res.mod, 12)
     expect_equal(res.mod$Nvalid, 7477)
     expect_equal(res.mod$Nmissing, 1902)
     expect_equal(res.mod$Ntotal, 9379)
@@ -72,7 +72,6 @@ test_that("qlspline", {
     expect_equal(res.mod$coefficients['qlsplineDS4','Std. Error'], 0.01201930, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$dev, 17000.26, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$df, 7472)
-    expect_equal(res.mod$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
     
 })
 
@@ -94,7 +93,7 @@ test_that("qlspline", {
     
     res.mod <- ds.glm(formula = "D$LAB_TRIG~qlsplineDS2", family='gaussian', datasources=ds.test_env$connections)
     
-    expect_length(res.mod, 13)
+    expect_length(res.mod, 12)
     expect_equal(res.mod$Nvalid, 7477)
     expect_equal(res.mod$Nmissing, 1902)
     expect_equal(res.mod$Ntotal, 9379)
@@ -122,7 +121,6 @@ test_that("qlspline", {
     expect_equal(res.mod$coefficients['qlsplineDS23','Std. Error'], 0.008551969, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$dev, 17031.72, tolerance = ds.test_env$tolerance)
     expect_equal(res.mod$df, 7473)
-    expect_equal(res.mod$output.information, "SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES")
     
 })
 

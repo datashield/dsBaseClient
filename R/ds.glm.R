@@ -201,8 +201,6 @@
 #' @return \code{dev}: residual deviance.
 #' @return \code{df}: residual degrees of freedom. \code{nb} residual degrees of freedom + number of
 #'    parameters in model = \code{nsubs}.
-#' @return \code{output.information}: reminder to the user that there 
-#'                                      is more information at the top of the output.
 #' 
 #' 
 #' @return Also, the estimated coefficients and standard errors expanded with estimated confidence intervals
@@ -648,8 +646,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
             formula=formulatext,
             coefficients=model.parameters,
             dev=dev.total,
-            df=(nsubs.total-length(beta.vect.next)),
-            output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+            df=(nsubs.total-length(beta.vect.next))
         )
 
 
@@ -671,8 +668,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                  )
 			return(.newDsModel(glmds, "dsGlm"))
     }
@@ -690,8 +686,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-		        output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                 )
         return(.newDsModel(glmds, "dsGlm"))
     }
@@ -711,8 +706,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
                         formula=formulatext,
                         coefficients=model.parameters,
                         dev=dev.total,
-                        df=(nsubs.total-length(beta.vect.next)),
-			output.information="SEE TOP OF OUTPUT FOR INFORMATION ON MISSING DATA AND ERROR MESSAGES"
+                        df=(nsubs.total-length(beta.vect.next))
                 )
         return(.newDsModel(glmds, "dsGlm"))
     }

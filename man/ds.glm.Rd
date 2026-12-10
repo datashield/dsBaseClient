@@ -107,9 +107,6 @@ The list of elements returned by \code{ds.glm} is mentioned below:
 \code{df}: residual degrees of freedom. \code{nb} residual degrees of freedom + number of
    parameters in model = \code{nsubs}.
 
-\code{output.information}: reminder to the user that there 
-                                     is more information at the top of the output.
-
 Also, the estimated coefficients and standard errors expanded with estimated confidence intervals
    with \% coverage specified by \code{ci} argument are returned. 
    For the poisson model,
