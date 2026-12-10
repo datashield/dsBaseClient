@@ -122,7 +122,7 @@
 #' The list of elements returned by \code{ds.lmerSLMA} is mentioned below: 
 #' 
 #' @return \code{ds.lmerSLMA} returns a list of  elements mentioned 
-#' below separately for each study.  
+#' below separately for each study. The list has class \code{dsLmerSLMA}.
 #' @return \code{coefficients}: a matrix with 5 columns:
 #'    \describe{
 #'    \item{First}{: the names of all of the regression parameters (coefficients) in the model} 
@@ -478,8 +478,8 @@ for(q in 1:numstudies)
     }
   }
 
-  return(list(output.summary=output.summary, num.valid.studies=num.valid.studies,betamatrix.all=betamatrix.all,sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid,sematrix.valid=sematrix.valid,
-              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix,Convergence.error.message=full.error.message))
+  return(.newDsModel(list(output.summary=output.summary, num.valid.studies=num.valid.studies,betamatrix.all=betamatrix.all,sematrix.all=sematrix.all, betamatrix.valid=betamatrix.valid,sematrix.valid=sematrix.valid,
+              SLMA.pooled.ests.matrix=SLMA.pooled.ests.matrix,Convergence.error.message=full.error.message), "dsLmerSLMA"))
 
 }
 
