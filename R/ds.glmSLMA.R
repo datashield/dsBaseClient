@@ -264,6 +264,15 @@
 #' argument combine.with.metafor is set to FALSE. Then, users can take
 #' the \code{betamatrix.valid} and \code{sematrix.valid} matrices and enter
 #' them into their meta-analysis package of choice.
+#' @return \code{SLMA.heterogeneity}: a data frame with one row per regression
+#' coefficient and pooling method (ML, REML and FE, in that order). Columns
+#' \code{coefficient} and \code{method} identify the row; \code{k} is the number
+#' of studies pooled; \code{z} and \code{p} test the pooled estimate against
+#' zero; \code{tau2} is the between-study variance (zero under FE); \code{I2}
+#' is the percentage of variability due to heterogeneity; \code{Q} and
+#' \code{Qp} are Cochran's Q statistic and its p-value, which do not depend on
+#' the method. It is \code{NULL} whenever \code{SLMA.pooled.ests.matrix} is
+#' \code{NULL}.
 #' @author Paul Burton, for DataSHIELD Development Team 07/07/20
 #' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @examples

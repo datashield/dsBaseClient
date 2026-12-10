@@ -172,6 +172,13 @@
 #' if \code{combine.with.metafor} is FALSE or no study has valid output.
 #' @return \code{Convergence.error.message}: reports for each study whether the model converged.
 #' If it did not some information about the reason for this is reported.
+#' @return \code{SLMA.heterogeneity}: a data frame with one row per regression
+#' coefficient and pooling method (ML, REML and FE), giving the number of studies
+#' pooled (\code{k}), the test of the pooled estimate (\code{z}, \code{p}), the
+#' between-study variance (\code{tau2}), the percentage of variability due to
+#' heterogeneity (\code{I2}) and Cochran's Q with its p-value (\code{Q},
+#' \code{Qp}). It is \code{NULL} whenever \code{SLMA.pooled.ests.matrix} is
+#' \code{NULL}.
 #' @examples 
 #' \dontrun{
 #' 
