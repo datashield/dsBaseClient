@@ -142,3 +142,13 @@ test_that(".describeConvergence keeps every lme4 message and names the study", {
         "c: no convergence error reported"
     ))
 })
+
+# context("utils::.inform")
+test_that(".inform reports progress only when datashield.verbose is set", {
+    report <- function(step) .inform("Step {step} done.")
+
+    withr::local_options(datashield.verbose = FALSE)
+    expect_no_message(report(1))
+    withr::local_options(datashield.verbose = TRUE)
+    expect_message(report(2), "Step 2 done", class = "datashield_verbose")
+})

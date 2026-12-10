@@ -400,3 +400,28 @@ print.dsModel <- function(x, ...) {
     paste0(study.names[q], ": ", paste(messages, collapse = "; "))
   }, character(1))
 }
+
+#' Options for dsBaseClient
+#'
+#' @description
+#' \code{options(datashield.verbose = TRUE)} prints progress messages, such as the iterations of
+#' \code{ds.glm} and the steps of \code{ds.cbind}. The default is \code{FALSE}. Messages about
+#' disclosure risks, invalid studies and convergence are always shown. The progress bars shown for
+#' each server call are controlled separately by DSI's \code{options(datashield.progress = FALSE)}.
+#' @name dsBaseClient-options
+NULL
+
+#' Report progress when \code{datashield.verbose} is set
+#'
+#' @param message,... Passed to \code{cli::cli_inform}.
+#' @param .envir The environment the message's glue expressions are evaluated in.
+#' @return Invisibly \code{NULL}. Called for its side effect.
+#' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+#' @importFrom cli cli_inform
+#' @noRd
+.inform <- function(message, ..., .envir = parent.frame()) {
+  if (!isTRUE(getOption("datashield.verbose", FALSE))) {
+    return(invisible(NULL))
+  }
+  cli_inform(message, ..., class = "datashield_verbose", .envir = .envir)
+}
