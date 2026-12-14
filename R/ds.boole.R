@@ -20,7 +20,7 @@
 #' 
 #' 
 #' 
-#' Server function called: \code{BooleDS}
+#' Server function called: \code{booleDS}
 #' 
 #' @param V1 A character string specifying the name of the vector to which the Boolean operator
 #' is to be applied. 
@@ -158,7 +158,7 @@ ds.boole<-function(V1=NULL, V2=NULL, Boolean.operator=NULL, numeric.output=TRUE,
   newobj <- .resolveNewobjName(newobj, paste0(V1,"_Boole"))
 
   # CALL THE MAIN SERVER SIDE FUNCTION
-  calltext <- call("BooleDS", V1, V2, BO.n, na.assign, numeric.output)
+  calltext <- call("booleDS", V1, V2, BO.n, na.assign, numeric.output)
   DSI::datashield.assign(datasources, newobj, calltext)
 
 }

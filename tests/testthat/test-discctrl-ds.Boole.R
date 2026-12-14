@@ -32,11 +32,11 @@ test_that("simple rep", {
 
     expect_length(res_errors, 3)
     expect_length(res_errors$sim1, 1)
-    expect_equal(res_errors$sim1, "Command 'BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim1': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
+    expect_equal(res_errors$sim1, "Command 'booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim1': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
     expect_length(res_errors$sim2, 1)
-    expect_equal(res_errors$sim2, "Command 'BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim2': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
+    expect_equal(res_errors$sim2, "Command 'booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim2': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
     expect_length(res_errors$sim3, 1)
-    expect_equal(res_errors$sim3, "Command 'BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim3': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::BooleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
+    expect_equal(res_errors$sim3, "Command 'booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)' failed on 'sim3': Error while evaluating 'is.null(base::assign('boole.newobj', value={dsBase::booleDS(\"D$LAB_TSC\", \"D$LAB_TRIG\", 1, \"NA\", TRUE)}))' -> Error in checkPermissivePrivacyControlLevel() : \n  BLOCKED: The server is running in 'non-permissive' mode which has caused this method to be blocked\n", fixed = TRUE)
 })
 
 #

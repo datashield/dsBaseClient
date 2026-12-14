@@ -63,7 +63,7 @@ or \code{FALSE} depending on the argument \code{numeric.output}.
 
 
 
-Server function called: \code{BooleDS}
+Server function called: \code{booleDS}
 }
 \examples{
 
