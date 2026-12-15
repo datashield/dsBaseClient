@@ -33,9 +33,9 @@ test_that("simple test", {
 
     res1 <- ds.class("rbind_newobj")
 
-    expect_true("matrix" %in% res1$survival1)
-    expect_true("matrix" %in% res1$survival2)
-    expect_true("matrix" %in% res1$survival3)
+    expect_true("data.frame" %in% res1$survival1)
+    expect_true("data.frame" %in% res1$survival2)
+    expect_true("data.frame" %in% res1$survival3)
 })
 
 test_that("fails if the object does not exist", {
