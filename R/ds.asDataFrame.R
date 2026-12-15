@@ -50,6 +50,7 @@
 #'
 #' }
 #' @author Tim Cadman
+#' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #'  Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @export
 ds.asDataFrame <- function(x.name=NULL, newobj=NULL, datasources=NULL){

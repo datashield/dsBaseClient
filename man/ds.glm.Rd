@@ -368,4 +368,6 @@ datashield.logout(connections)
 DataSHIELD Development Team
 
 Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+
+Yannick Marcon, OBiBa
 }

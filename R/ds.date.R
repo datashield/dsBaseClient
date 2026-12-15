@@ -82,6 +82,7 @@
 #' }
 #'  
 #' @author Zulal Bekerecioglu
+#' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #'  Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @export
 #'

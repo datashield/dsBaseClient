@@ -212,6 +212,7 @@
 #'
 #' @author DataSHIELD Development Team
 #' @author Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+#' @author Yannick Marcon, OBiBa
 #' @export
 #' @examples
 #' \dontrun{
