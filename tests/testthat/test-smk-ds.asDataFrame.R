@@ -12,7 +12,7 @@
 # Set up
 #
 
-context("ds.asDataFrame::smk::setup")
+# context("ds.asDataFrame::smk::setup")
 
 connect.studies.dataset.cnsim(list("GENDER"))
 
@@ -24,7 +24,7 @@ test_that("setup", {
 # Tests
 #
 
-context("ds.asDataFrame::smk::simple test")
+# context("ds.asDataFrame::smk::simple test")
 test_that("simple test", {
     ds.asDataMatrix("D$GENDER")
     ds.asDataFrame(x.name="asdatamatrix.newobj")
@@ -56,7 +56,7 @@ test_that("fails if the object does not exist", {
 # Done
 #
 
-context("ds.asDataFrame::smk::shutdown")
+# context("ds.asDataFrame::smk::shutdown")
 
 test_that("shutdown", {
     ds_expect_variables(c("D", "asdatamatrix.newobj", "asdataframe.newobj"))
@@ -64,5 +64,5 @@ test_that("shutdown", {
 
 disconnect.studies.dataset.cnsim()
 
-context("ds.asDataFrame::smk::done")
+# context("ds.asDataFrame::smk::done")
 
