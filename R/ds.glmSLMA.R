@@ -3,7 +3,7 @@
 #' with pooled co-analysis across studies being based on SLMA (Study Level Meta Analysis). 
 #' @details \code{ds.glmSLMA} specifies the structure of a Generalized Linear Model 
 #' to be fitted separately on each study or data source. Calls serverside functions
-#' glmSLMADS1 (aggregate),glmSLMADS2 (aggregate) and glmSLMADS.assign (assign). 
+#' glmSLMA1DS (aggregate),glmSLMA2DS (aggregate) and glmSLMADS.assign (assign). 
 #' From a mathematical perspective, the SLMA approach (using \code{ds.glmSLMA})
 #' differs fundamentally from the alternative approach using \code{ds.glm}.
 #' ds.glm fits the model iteratively across all studies together. At each
@@ -151,7 +151,7 @@
 #' or you may wish to allow more iterations.
 #' 
 #' 
-#' Server functions called: \code{glmSLMADS1}, \code{glmSLMADS2}, \code{glmSLMADS.assign}
+#' Server functions called: \code{glmSLMA1DS}, \code{glmSLMA2DS}, \code{glmSLMADS.assign}
 #' @param formula an object of class formula describing
 #' the model to be fitted. For more information see 
 #' \strong{Details}.  
@@ -184,7 +184,7 @@
 #' @param datasources a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login. 
 #' If the \code{datasources} argument is not specified
 #' the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.
-#' @return The serverside aggregate functions \code{glmSLMADS1} and \code{glmSLMADS2} return
+#' @return The serverside aggregate functions \code{glmSLMA1DS} and \code{glmSLMA2DS} return
 #' output to the clientside, while the assign function \code{glmSLMADS.assign} simply writes
 #' the glm object to the serverside
 #' created by the model fit on a given server as a permanent object on that same server.
@@ -370,31 +370,20 @@
 ds.glmSLMA<-function(formula=NULL, family=NULL, offset=NULL, weights=NULL, combine.with.metafor=TRUE,
 	newobj=NULL,dataName=NULL,checks=FALSE, maxit=30, notify.of.progress=FALSE, datasources=NULL) {
 
-  datasources <- .set_datasources(datasources)
+  datasources <- .resolveDatasources(datasources)
 
   # verify that 'formula' was set
-  if(is.null(formula)){
-    stop(" Please provide a valid regression formula!", call.=FALSE)
-  }
+  .checkArgProvided(formula, "a valid regression formula")
 
 # check if user gave offset or weights directly in formula, if so the argument 'offset' or 'weights'
 # to provide name of offset or weights variable
-    if(sum(as.numeric(grepl('offset', formula, ignore.case=TRUE)))>0 ||
-       sum(as.numeric(grepl('weights', formula, ignore.case=TRUE)))>0)
-{
-       message("\n\n WARNING: you may have specified an offset or regression weights")
-       message("\n as part of the model formula. In ds.glm (unlike the usual glm in R)")
-       message("\n you must specify an offset or weights separately from the formula")
-       message("\n using the offset or weights argument.\n\n")
-}
+    .checkOffsetInFormula(formula)
 
   formula <- stats::as.formula(formula)
 
 
   # check that 'family' was set
-  if(is.null(family)){
-    stop(" Please provide a valid 'family' argument!", call.=FALSE)
-  }
+  .checkArgProvided(family, "a valid family")
 
 #####################
   #if family is non-standard (i.e.family includes calls to either link or variance) convert to transmittable form:
@@ -440,7 +429,7 @@ ds.glmSLMA<-function(formula=NULL, family=NULL, offset=NULL, weights=NULL, combi
   
   # beginning of optional checks - the process stops if any of these checks fails #
   if(checks){
-    message(" -- Verifying the variables in the model")
+    cli_inform("Verifying the variables in the model.")
     # call the function that checks the variables in the formula are defined (exist) on the server site and are not missing at complete
 
    glmChecks(formula, dataName, offset, weights, datasources)
@@ -465,7 +454,7 @@ ds.glmSLMA<-function(formula=NULL, family=NULL, offset=NULL, weights=NULL, combi
 
 #IDENTIFY THE CORRECT DIMENSION FOR START BETAs VIA CALLING FIRST COMPONENT OF glmDS
 
-   calltext.1 <- call('glmSLMADS1', formula, family, weights, offset, dataName)
+   calltext.1 <- call('glmSLMA1DS', formula, family, weights, offset, dataName)
   
    study.summary.0 <- DSI::datashield.aggregate(datasources, calltext.1)
 
@@ -531,43 +520,26 @@ dimnames(errorMessage)<-list(names(datasources),"ERROR MESSAGES")
 
 
 
-output.blocked.information.1<-"EVERY STUDY HAS DATA THAT COULD BE POTENTIALLY DISCLOSIVE UNDER THE CURRENT MODEL:"
-output.blocked.information.2<-"Any values of 1 in the following tables denote potential disclosure risks."
-output.blocked.information.3<-"Please use the argument <datasources> to include only valid studies."
-output.blocked.information.4<-"Errors by study are as follows:"
 
 
 #CASE 1 - NO STUDIES VALID
 if(!at.least.one.study.valid)
 	{
-	message("\n\nEVERY STUDY HAS DATA THAT COULD BE POTENTIALLY DISCLOSIVE UNDER THE CURRENT MODEL:\n",
-	    "Any values of 1 in the following tables denote potential disclosure risks.\n",
-		"Errors by study are as follows:\n")
+	cli_inform(c("Every study has data that could be potentially disclosive under the current model.", "i" = "Values of 1 in the following tables denote potential disclosure risks."))
 
-
-    return(list(
-		    output.blocked.information.1,
-		    output.blocked.information.2,
-		    output.blocked.information.4,
-				y.vector.error=y.invalid,
-                X.matrix.error=Xpar.invalid,
-                weight.vector.error=w.invalid,
-                offset.vector.error=o.invalid,
-                glm.overparameterized=glm.saturation.invalid,
-	        errorMessage=errorMessage
-                ))
+	cli_verbatim(utils::capture.output(as.matrix(y.invalid)))
+	cli_verbatim(utils::capture.output(as.matrix(Xpar.invalid)))
+	cli_verbatim(utils::capture.output(as.matrix(w.invalid)))
+	cli_verbatim(utils::capture.output(as.matrix(o.invalid)))
+	cli_verbatim(utils::capture.output(as.matrix(glm.saturation.invalid)))
+	cli_verbatim(utils::capture.output(as.matrix(errorMessage)))
+	cli_abort("Can't fit the model because every study has data that could be disclosive.")
 	}
 
 #CASE 2 - AT LEAST ONE STUDY VALID AND AT LEAST ONE INVALID
 if(at.least.one.study.data.error)
 	{
-	message("\n\nAT LEAST ONE STUDY HAS DATA THAT COULD BE POTENTIALLY DISCLOSIVE UNDER THE CURRENT MODEL:\n",
-        "Any values of 1 in the following tables denote potential disclosure risks.\n",
-		"No analytic results are returned for potentially disclosive studies and\n",
-		"pooled co-estimates across studies are based only on the valid studies.\n",
-		"You may also choose to exclude invalid studies from\n",
-		"the whole analysis using the <datasources> argument.\n",
-		"Errors by study are as follows:\n")
+	cli_inform(c("At least one study has data that could be potentially disclosive under the current model.", "i" = "Values of 1 in the following tables denote potential disclosure risks.", "*" = "No results are returned for those studies, and pooled estimates use only the valid studies. You can exclude invalid studies from the whole analysis with {.arg datasources}."))
 	}
 
    beta.vect.next <- rep(0,num.par.glm)
@@ -591,22 +563,20 @@ if(at.least.one.study.data.error)
 #OBJECT ON SERVERSIDE
 
 # if no value specified for glm output object, then specify a default
-		if(is.null(newobj)){
-		newobj <- "new.glm.obj"
-		}
+		newobj <- .resolveNewobjName(newobj, "new.glm.obj")
 
    if (notify.of.progress) {
-       message("\n\nSAVING SERVERSIDE glm OBJECT AS: <",newobj,">\n\n")
+       cli_inform("Saving server-side glm object as {.val {newobj}}.")
    }
 
    calltext.2 <- call('glmSLMADS.assign', formula, family, offset, weights, dataName)
 
    DSI::datashield.assign(datasources, newobj, calltext.2)
 
-#NOW CALL MODIFIED AGGREGATE FUNCTION "glmSLMADS2" TO CREATE SUMMARY TO USE FOR META-ANALYSIS
+#NOW CALL MODIFIED AGGREGATE FUNCTION "glmSLMA2DS" TO CREATE SUMMARY TO USE FOR META-ANALYSIS
 #AND RETURN TO CLIENTSIDE
 
-    calltext.3 <- call('glmSLMADS2', formula, family, offset, weights, newobj, dataName)
+    calltext.3 <- call('glmSLMA2DS', formula, family, offset, weights, newobj, dataName)
 
     study.summary <- DSI::datashield.aggregate(datasources, calltext.3)
 
@@ -643,17 +613,16 @@ if(!all.studies.valid)
 {
 	for(sse in study.with.errors)
 	    {
-		message("\n","Error report from second serverside function for study",sse,"\n")
-		message("############################################################","\n")
-		message(unlist(study.summary[[sse]][[1]]),"\n")
-		message(unlist(study.summary[[sse]][[2]]),"\n\n")
+		cli_inform("Error report from second server-side function for {.val {names(datasources)[sse]}}.")
+		cli_verbatim(unlist(study.summary[[sse]][[1]]))
+		cli_verbatim(unlist(study.summary[[sse]][[2]]))
 
 	num.messages<-length(study.summary[[sse]])-2
 		for(m in 1:num.messages)
 			{
 			if(!is.null(unlist(study.summary[[sse]][[2+m]])))
 				{
-				message(unlist(study.summary[[sse]][[2+m]]),"\n\n")
+				cli_verbatim(as.character(unlist(study.summary[[sse]][[2+m]])))
 				}
 			}
 		}
@@ -785,8 +754,7 @@ if(num.valid.studies>1){
 
 
   if(!coefficient.vectors.match){
-    message("\n\nModels in different sources vary in structure\nplease match coefficients for meta-analysis individually\n")
-	message("nYou can use the DataSHIELD generated estimates and standard errors as the basis for a meta-analysis\nbut carry out the final pooling step independently of DataSHIELD using whatever meta-analysis package you wish\n\n")
+    cli_inform(c("Models in different sources vary in structure.", "i" = "Match coefficients for meta-analysis individually.", "*" = "You can use the DataSHIELD estimates and standard errors as the basis for a meta-analysis, but carry out the final pooling step independently of DataSHIELD."))
 return(list(output.summary=output.summary))
     }
 

@@ -110,7 +110,7 @@
 #' study with an error that can be viewed with \code{DSI::datashield.errors()}.
 #' 
 #' 
-#' Server functions called: \code{lexisDS1}, \code{lexisDS2} and \code{lexisDS3} 
+#' Server functions called: \code{lexis1DS}, \code{lexis2DS} and \code{lexis3DS} 
 #' @param data a character string specifying the name of a data frame containing the
 #' survival data to be expanded.
 #' @param intervalWidth a numeric vector specifying the length of each interval.
@@ -203,26 +203,21 @@
 #'
 ds.lexis<-function(data=NULL, intervalWidth=NULL, idCol=NULL, entryCol=NULL, exitCol=NULL, statusCol=NULL, variables=NULL, expandDF=NULL, datasources=NULL){
 
-  datasources <- .set_datasources(datasources)
+  datasources <- .resolveDatasources(datasources)
 
   # check if user have provided the name of the column that holds the subject ids
-  if(is.null(idCol)){
-    stop("Please provide the name of the column that holds the subject IDs!", call.=FALSE)
-  }
+  .checkArgProvided(idCol, "the name of the column that holds subject IDs")
 
   # check if user have provided the name of the column that holds failure information
-  if(is.null(statusCol)){
-    stop("Please provide the name of the column that holds 'failure' information!", call.=FALSE)
-  }
+  .checkArgProvided(statusCol, "the name of the column that holds failure information")
 
   # check if user have provided the name of the column that holds exit times
-  if(is.null(exitCol)){
-    stop("Please provide the name of the column that holds the exit times (i.e. end of follow up time)!", call.=FALSE)
-  }
+  .checkArgProvided(exitCol, "the name of the column that holds exit times")
 
   # if no valid value provided for 'intervalWidth' instruct user to specify one
-  if(any(is.null(intervalWidth))||any(is.na(intervalWidth))||any(intervalWidth==0)){
-    stop("Please provide a (non-zero) single numeric value or vector to identify the survival time intervals", call.=FALSE)
+  .checkArgProvided(intervalWidth, "a non-zero numeric value or vector")
+  if(any(is.na(intervalWidth))||any(intervalWidth==0)){
+    cli_abort("{.arg intervalWidth} must be a non-zero numeric value or vector, not {.val {intervalWidth}}.")
   }
 
   # if no value spcified for output (expanded) data set, then specify a default
@@ -232,7 +227,7 @@ ds.lexis<-function(data=NULL, intervalWidth=NULL, idCol=NULL, entryCol=NULL, exi
 
   # FIRST CALL TO SERVER SIDE TO IDENTIFY THE MAXIMUM FOLLOW UP TIME IN ANY
   # SOURCE. THE MAXIMUM I EACH SOURCE IS MASKED BY A RANDOM POSITIVE INCREMENT
-  calltext1 <- call("lexisDS1", exitCol)
+  calltext1 <- call("lexis1DS", exitCol)
   maxtime <- DSI::datashield.aggregate(datasources, calltext1)
 
   num.studies <- length(datasources)
@@ -260,10 +255,10 @@ intervalWidth.transmit<-paste0(as.character(intervalWidth),collapse=",")
 #SECOND CALL TO SERVER SIDE USES maxmaxtime AND intervalWidth TO SET
 #FOLLOW-UP TIME BREAKS IN EACH STUDY (ALL THE SAME)
   # call the main server side function
-  calltext2 <- call("lexisDS2", data, intervalWidth.transmit, maxmaxtime, idCol, entryCol, exitCol, statusCol, variables)
+  calltext2 <- call("lexis2DS", data, intervalWidth.transmit, maxmaxtime, idCol, entryCol, exitCol, statusCol, variables)
   DSI::datashield.assign(datasources, "messageobj", calltext2)
 
-  calltext3<- call("lexisDS3")
+  calltext3<- call("lexis3DS")
   DSI::datashield.assign(datasources, expandDF, calltext3)
 
 
