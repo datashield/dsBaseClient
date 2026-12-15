@@ -36,6 +36,14 @@ test_that("fails if the object does not exist", {
     }
 })
 
+test_that("computeWeightedMeans uses the weights", {
+    dt <- data.table::data.table(group = c("a", "a", "b"), value = c(1, 3, 5), n = c(1, 3, 2))
+
+    res <- computeWeightedMeans(dt, variables = "value", weight = "n", by = "group")
+
+    expect_equal(res$value, c(2.5, 5))
+})
+
 #
 # Done
 #
