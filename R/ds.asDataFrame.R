@@ -50,32 +50,16 @@
 #'
 #' }
 #' @author Tim Cadman
+#'  Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
 #' @export
 ds.asDataFrame <- function(x.name=NULL, newobj=NULL, datasources=NULL){
 
-  # look for DS connections
-  if(is.null(datasources)){
-    datasources <- datashield.connections_find()
-  }
+  datasources <- .resolveDatasources(datasources)
 
-  # ensure datasources is a list of DSConnection-class
-  if(!(is.list(datasources) && all(unlist(lapply(datasources, function(d) {methods::is(d,"DSConnection")}))))){
-    stop("The 'datasources' were expected to be a list of DSConnection-class objects", call.=FALSE)
-  }
+  .checkArgProvided(x.name, "the name of the input vector")
 
-  if(is.null(x.name)){
-    stop("Please provide the name of the input vector!", call.=FALSE)
-  }
+  newobj <- .resolveNewobjName(newobj, "asdataframe.newobj")
 
-  # check if the input object is defined in all the studies
-  isDefined(datasources, x.name)
-
-  # create a name by default if user did not provide a name for the new variable
-  if(is.null(newobj)){
-    newobj <- "asdataframe.newobj"
-  }
-
-  # call the server side function that does the job
 	calltext <- call("asDataFrameDS", x.name)
 	DSI::datashield.assign(datasources, newobj, calltext)
 

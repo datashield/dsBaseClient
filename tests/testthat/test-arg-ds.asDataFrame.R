@@ -20,7 +20,7 @@ connect.studies.dataset.cnsim(list("LAB_TSC"))
 
 context("ds.asDataFrame::arg::test errors")
 test_that("asDataFrame_errors", {
-  expect_error(ds.asDataMatrix(), "Please provide the name of the input vector!", fixed=TRUE)
+  expect_error(ds.asDataFrame(), "must be the name of the input vector", fixed=TRUE)
 })
 
 #
