@@ -7,7 +7,7 @@ can be of class logical (`TRUE/FALSE`) or numeric (`1/0`).
 ## Usage
 
 ``` r
-ds.Boole(
+ds.boole(
   V1 = NULL,
   V2 = NULL,
   Boolean.operator = NULL,
@@ -61,10 +61,8 @@ ds.Boole(
 
 ## Value
 
-`ds.Boole` returns the object specified by the `newobj` argument which
-is written to the server-side. Also, two validity messages are returned
-to the client-side indicating the name of the `newobj` which has been
-created in each data source and if it is in a valid form.
+`ds.boole` returns the object specified by the `newobj` argument which
+is written to the server-side.
 
 ## Details
 
@@ -73,7 +71,7 @@ obtained by multiplying two or more binary/Boolean vectors together. In
 this way, observations taking the value 1 in every vector will then take
 the value 1 in the final vector (after multiplication) while all others
 will take the value 0. Instead the combination using `OR` operator can
-be obtained by the sum of two or more vectors and applying `ds.Boole`
+be obtained by the sum of two or more vectors and applying `ds.boole`
 using the operator `>= 1`.
 
 In `na.assign` if `'NA'` is specified, the missing values remain as
@@ -87,38 +85,40 @@ Server function called: `BooleDS`
 
 DataSHIELD Development Team
 
+Tim Cadman, Genomics Coordination Centre, UMCG, Netherlands
+
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
 
   ## Version 6, for version 5 see the Wiki
-  # Connecting to the Opal servers
+  # Connecting to the Armadillo/Opal servers
 
   require('DSI')
+  require('DSMolgenisArmadillo')
   require('DSOpal')
   require('dsBaseClient')
 
+  armadillo_url <- "http://192.168.56.100:8080/"
+  token <- armadillo.get_credentials(armadillo_url)
   builder <- DSI::newDSLoginBuilder()
   builder$append(server = "study1", 
-                 url = "http://192.168.56.100:8080/", 
-                 user = "administrator", password = "datashield_test&", 
-                 table = "CNSIM.CNSIM1", driver = "OpalDriver")
+                 url = armadillo_url, 
+                 token = token@access_token, 
+                 table = "datashield/cnsim/CNSIM1", driver = "ArmadilloDriver")
   builder$append(server = "study2", 
-                 url = "http://192.168.56.100:8080/", 
+                 url = "https://192.168.56.100:8443/", 
                  user = "administrator", password = "datashield_test&", 
-                 table = "CNSIM.CNSIM2", driver = "OpalDriver")
-  builder$append(server = "study3",
-                 url = "http://192.168.56.100:8080/", 
-                 user = "administrator", password = "datashield_test&", 
-                 table = "CNSIM.CNSIM3", driver = "OpalDriver")
+                 table = "CNSIM.CNSIM2", driver = "OpalDriver",
+                 options = "list(ssl_verifyhost=0, ssl_verifypeer=0)")
   logindata <- builder$build()
   
-  # Log onto the remote Opal training servers
+  # Log onto the remote Armadillo/Opal training servers
   connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D") 
 
   # Generating Boolean indicators
-  ds.Boole(V1 = "D$LAB_TSC",
+  ds.boole(V1 = "D$LAB_TSC",
            V2 = "D$LAB_TRIG",
            Boolean.operator = ">",
            numeric.output = TRUE, #Output vector of 0 and 1
@@ -126,7 +126,7 @@ if (FALSE) { # \dontrun{
            newobj = "Boole.vec",
            datasources = connections[1]) #only the first server is used ("study1")
            
-  ds.Boole(V1 = "D$LAB_TSC",
+  ds.boole(V1 = "D$LAB_TSC",
            V2 = "D$LAB_TRIG",
            Boolean.operator = "<",
            numeric.output = FALSE, #Output vector of TRUE and FALSE 
@@ -134,7 +134,7 @@ if (FALSE) { # \dontrun{
            newobj = "Boole.vec",
            datasources = connections[2]) #only the second server is used ("study2") 
                       
-  ds.Boole(V1 = "D$LAB_TSC",
+  ds.boole(V1 = "D$LAB_TSC",
            V2 = "D$LAB_TRIG",
            Boolean.operator = ">",
            numeric.output = TRUE, #Output vector of 0 and 1

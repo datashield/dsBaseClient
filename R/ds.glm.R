@@ -135,7 +135,7 @@
 #' R package metafor to meta-analyse the key parameters.
 #' 
 #' 
-#' Server functions called: \code{glmDS1} and \code{glmDS2}
+#' Server functions called: \code{glm1DS} and \code{glm2DS}
 #'
 #' @param formula an object of class formula describing
 #' the model to be fitted. For more information see 
@@ -358,7 +358,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
   beta.vect.temp <- paste0(as.character(beta.vect.next), collapse=",")
 
   # IDENTIFY THE CORRECT DIMENSION FOR START BETAs VIA CALLING FIRST COMPONENT OF glmDS
-  cally1 <- call('glmDS1', formula, family, weights, offset, data)
+  cally1 <- call('glm1DS', formula, family, weights, offset, data)
   study.summary.0 <- DSI::datashield.aggregate(datasources, cally1)
 
   at.least.one.study.data.error <- 0
@@ -452,7 +452,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
     cli_inform("Iteration {iteration.count}...")
 
   # NOW CALL SECOND COMPONENT OF glmDS TO GENERATE SCORE VECTORS AND INFORMATION MATRICES
-  cally2 <- call('glmDS2', formula, family, beta.vect.temp, offset, weights, data)
+  cally2 <- call('glm2DS', formula, family, beta.vect.temp, offset, weights, data)
   study.summary <- DSI::datashield.aggregate(datasources, cally2)
 
   # INTEGRATE RETURNED OUTPUT
@@ -477,7 +477,7 @@ ds.glm <- function(formula=NULL, data=NULL, family=NULL, offset=NULL, weights=NU
   dimnames(errorMessage2) <- list(names(datasources), "ERROR MESSAGES")
 
   if(disclosure.risk.total>0){
-	cli_inform(c("Potential disclosure risk in y.vect, X.mat, w.vect or offset, or the model is overparameterized, in at least one study.", "x" = "The client-side function also appears to have been modified to avoid traps in the first server-side function.", "i" = "Score vectors and information matrices were destroyed in all invalid studies and model fitting was terminated.", "*" = "This error is recorded in the log file. Please report it to the DataSHIELD team, as we need to understand how the controlled shutdown traps in {.fn glmDS1} were circumvented."))
+	cli_inform(c("Potential disclosure risk in y.vect, X.mat, w.vect or offset, or the model is overparameterized, in at least one study.", "x" = "The client-side function also appears to have been modified to avoid traps in the first server-side function.", "i" = "Score vectors and information matrices were destroyed in all invalid studies and model fitting was terminated.", "*" = "This error is recorded in the log file. Please report it to the DataSHIELD team, as we need to understand how the controlled shutdown traps in {.fn glm1DS} were circumvented."))
 
 	cli_abort("Can't fit the model because of a potential disclosure risk.")
 	}

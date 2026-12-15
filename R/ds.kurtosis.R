@@ -46,7 +46,7 @@ ds.kurtosis <- function(x=NULL, method=1, type='both', datasources=NULL, classCo
   }
   
   if (type=='split' | type=='both'){
-    calltext.split <- call("kurtosisDS1", x, method)
+    calltext.split <- call("kurtosis1DS", x, method)
     output.split <- DSI::datashield.aggregate(datasources, calltext.split) 
     if(classConsistencyCheck){
       .checkClassConsistency(output.split)
@@ -65,7 +65,7 @@ ds.kurtosis <- function(x=NULL, method=1, type='both', datasources=NULL, classCo
     if (is.na(global.mean)){
       cli_abort(c("The number of valid observations in at least one study is less than {.code nfilter.tab}.", "i" = "Use {.code type = \"split\"} to check each study."))
     }else{
-      calltext.combined <- call("kurtosisDS2", x, global.mean)
+      calltext.combined <- call("kurtosis2DS", x, global.mean)
       output.combined <- DSI::datashield.aggregate(datasources, calltext.combined) 
       if(classConsistencyCheck){
         .checkClassConsistency(output.combined)

@@ -19,13 +19,13 @@ connect.studies.dataset.cnsim(list("LAB_TSC", "LAB_TRIG"))
 # Tests
 #
 
-# context("ds.Boole::arg::test errors")
-test_that("Boole_erros", {
-    expect_error(ds.Boole(), "must be the name of the column or scalar that holds V1", fixed=TRUE)
-    expect_error(ds.Boole(V1="D$LAB_TSC"), "must be the name of a column or scalar that holds V2", fixed=TRUE)
-    expect_error(ds.Boole(V1="D$LAB_TSC", V2="LAB_TRIG"), "must be a Boolean operator in character format", fixed=TRUE)
-    expect_error(ds.Boole(V1="D$LAB_TSC", V2="LAB_TRIG", Boolean.operator="==", na.assign=2), "must be \"NA\", \"0\", or \"1\"", fixed=TRUE)
-    expect_error(ds.Boole(V1="D$LAB_TSC", V2="LAB_TRIG", Boolean.operator="AA"), "`Boolean.operator` must be \"==\", \"!=\", \"<\", \"<=\", \">\", or \">=\", not\\s+\"AA\"")
+# context("ds.boole::arg::test errors")
+test_that("boole_erros", {
+    expect_error(ds.boole(), "must be the name of the column or scalar that holds V1", fixed=TRUE)
+    expect_error(ds.boole(V1="D$LAB_TSC"), "must be the name of a column or scalar that holds V2", fixed=TRUE)
+    expect_error(ds.boole(V1="D$LAB_TSC", V2="LAB_TRIG"), "must be a Boolean operator in character format", fixed=TRUE)
+    expect_error(ds.boole(V1="D$LAB_TSC", V2="LAB_TRIG", Boolean.operator="==", na.assign=2), "must be \"NA\", \"0\", or \"1\"", fixed=TRUE)
+    expect_error(ds.boole(V1="D$LAB_TSC", V2="LAB_TRIG", Boolean.operator="AA"), "`Boolean.operator` must be \"==\", \"!=\", \"<\", \"<=\", \">\", or \">=\", not\\s+\"AA\"")
 })
 
 #

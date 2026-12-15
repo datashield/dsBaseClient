@@ -162,7 +162,7 @@ test_that("isDefined names the studies that lack the object", {
 })
 
 test_that("ds.asFactor reports levels the server failed to find", {
-    fake_server(asFactorDS1 = "FAILED: too many levels")
+    fake_server(asFactor1DS = "FAILED: too many levels")
     expect_error(ds.asFactor("x", datasources = studies), "Can't obtain the factor levels")
 })
 
@@ -193,13 +193,13 @@ test_that("ds.cbind and ds.dataFrame warn about duplicate names and reject unequ
 
 test_that("ds.histogram reports missing break points and invalid cells", {
     fake_server(
-        histogramDS1 = list(range = c(1, 2)),
-        histogramDS2 = function(study, expr) if (study == "sim1") list(histobject = one_bar, invalidcells = 2)
+        histogram1DS = list(range = c(1, 2)),
+        histogram2DS = function(study, expr) if (study == "sim1") list(histobject = one_bar, invalidcells = 2)
     )
     expect_error(ds.histogram("x", datasources = studies), "Can't find equidistant break points")
     expect_warning(ds.histogram("x", datasources = studies[1]), "In \"sim1\", 2 bins had fewer than")
 
-    fake_server(histogramDS1 = list(range = c(1, 2)), histogramDS2 = list(histobject = one_bar, invalidcells = 2))
+    fake_server(histogram1DS = list(range = c(1, 2)), histogram2DS = list(histobject = one_bar, invalidcells = 2))
     warnings <- capture_warnings(ds.histogram("x", datasources = studies[1:2]))
     expect_match(warnings, "In \"sim1\", 2 bins had fewer than", all = FALSE)
     expect_match(warnings, "In \"sim2\", 2 bins had fewer than", all = FALSE)
@@ -230,14 +230,14 @@ test_that("ds.mdPattern warns about suppressed patterns and rejects patterns it 
 
 test_that("ds.table reports factors it can't obtain and tables that differ in shape", {
     levels_except <- function(name) function(study, expr) if (expr[[2]] != name) "1"
-    fake_server(asFactorDS1 = levels_except("r"))
+    fake_server(asFactor1DS = levels_except("r"))
     expect_error(ds.table("r", datasources = studies), "Can't obtain factors for `rvar`")
-    fake_server(asFactorDS1 = levels_except("c"))
+    fake_server(asFactor1DS = levels_except("c"))
     expect_error(ds.table("r", "c", datasources = studies), "Can't obtain factors for `cvar`")
-    fake_server(asFactorDS1 = levels_except("s"))
+    fake_server(asFactor1DS = levels_except("s"))
     expect_error(ds.table("r", "c", "s", datasources = studies), "Can't obtain factors for `stvar`")
 
-    fake_server(asFactorDS1 = "1", tableDS = function(study, expr) if (study == "sim1") table(1) else table(1, 1))
+    fake_server(asFactor1DS = "1", tableDS = function(study, expr) if (study == "sim1") table(1) else table(1, 1))
     expect_error(suppressMessages(ds.table("r", datasources = studies)), "different numbers of dimensions")
 })
 
@@ -263,9 +263,9 @@ test_that("ds.meanSdGp rejects invalid tables", {
 
 test_that("ds.glm and ds.glmSLMA stop when a study's data is invalid", {
     invalid <- list(list(NA, 1), "x", 1, 0, 0, 0, 0, errorMessage = "No errors")
-    fake_server(glmDS1 = invalid)
+    fake_server(glm1DS = invalid)
     suppressMessages(expect_error(ds.glm("y~x", family = "gaussian", datasources = studies), "because of a data error"))
 
-    fake_server(glmDS2 = list(disclosure.risk = 1, 1, 1, 1, 1, 1, 1, 1, 1, "No errors"), glmDS1 = list(list(NA, 1), "x", 0, 0, 0, 0, 0, errorMessage = "No errors"))
+    fake_server(glm2DS = list(disclosure.risk = 1, 1, 1, 1, 1, 1, 1, 1, 1, "No errors"), glm1DS = list(list(NA, 1), "x", 0, 0, 0, 0, 0, errorMessage = "No errors"))
     suppressMessages(expect_error(ds.glm("y~x", family = "gaussian", datasources = studies), "potential disclosure risk"))
 })
