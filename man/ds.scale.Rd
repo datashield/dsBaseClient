@@ -32,37 +32,41 @@ Note: \code{add.column = TRUE} is only valid for data-frame inputs.
 Server function called: \code{scaleDS}
 }
 \examples{
-
 \dontrun{
+  ## Version 6, for version 5 see the Wiki
+
+  # connecting to the Armadillo/Opal servers
 
   require('DSI')
+  require('DSMolgenisArmadillo')
   require('DSOpal')
   require('dsBaseClient')
 
+  armadillo_url <- "http://192.168.56.100:8080/"
+  token <- armadillo.get_credentials(armadillo_url)
   builder <- DSI::newDSLoginBuilder()
   builder$append(server = "study1",
-                 url = "https://opal-demo.obiba.org",
-                 user = "dsuser", password = "P@ssw0rd",
-                 table = "GWAS.ega_phenotypes_1", driver = "OpalDriver")
+                 url = armadillo_url,
+                 token = token@access_token,
+                 table = "datashield/cnsim/CNSIM1", driver = "ArmadilloDriver")
   builder$append(server = "study2",
-                 url = "https://opal-demo.obiba.org",
-                 user = "dsuser", password = "P@ssw0rd",
-                 table = "GWAS.ega_phenotypes_2", driver = "OpalDriver")
+                 url = "https://192.168.56.100:8443/",
+                 user = "administrator", password = "datashield_test&",
+                 table = "CNSIM.CNSIM2", driver = "OpalDriver",
+                 options = "list(ssl_verifyhost=0, ssl_verifypeer=0)")
   logindata <- builder$build()
 
-  # Log onto the remote Opal training servers
   connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D")
 
-  ds.make(toAssign = "D$energy", newobj = 'energy.obj', datasources = connections)
+  ds.make(toAssign = "D$LAB_TSC", newobj = 'LAB.TSC.obj', datasources = connections)
 
   # Example 1: Give a column, save as a new column
-  ds.scale(x="D$age_recruitment", newobj="scaled.age.recruitment", add.column=TRUE)
+  ds.scale(x="D$LAB_HDL", newobj="scaled.LAB_HDL", add.column=TRUE)
 
   # Example 2: Give a numeric object, save as a new object
-  ds.scale(x="energy.obj", newobj="scaled.energy", add.column=FALSE)
-  
-  
-  # Clear the Datashield R sessions and logout           
+  ds.scale(x="LAB.TSC.obj", newobj="scaled.LAB.TSC", add.column=FALSE)
+
+  # Clear the Datashield R sessions and logout
   datashield.logout(connections)
 }
  

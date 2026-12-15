@@ -31,52 +31,55 @@
 #' see \code{\link[DSI]{datashield.connections_default}}.
 #' 
 #' 
-#' @examples 
-#' 
+#' @examples
 #' \dontrun{
-#' 
+#'   ## Version 6, for version 5 see the Wiki
+#'
+#'   # connecting to the Armadillo/Opal servers
+#'
 #'   require('DSI')
+#'   require('DSMolgenisArmadillo')
 #'   require('DSOpal')
 #'   require('dsBaseClient')
-#' 
+#'
+#'   armadillo_url <- "http://192.168.56.100:8080/"
+#'   token <- armadillo.get_credentials(armadillo_url)
 #'   builder <- DSI::newDSLoginBuilder()
 #'   builder$append(server = "study1",
-#'                url = "https://opal-demo.obiba.org",
-#'                user = "dsuser", password = "P@ssw0rd",
-#'                table = "GWAS.ega_phenotypes_1", driver = "OpalDriver")
+#'                  url = armadillo_url,
+#'                  token = token@access_token,
+#'                  table = "datashield/cnsim/CNSIM1", driver = "ArmadilloDriver")
 #'   builder$append(server = "study2",
-#'                url = "https://opal-demo.obiba.org",
-#'                user = "dsuser", password = "P@ssw0rd",
-#'                table = "GWAS.ega_phenotypes_2", driver = "OpalDriver")
-#' 
+#'                  url = "https://192.168.56.100:8443/",
+#'                  user = "administrator", password = "datashield_test&",
+#'                  table = "CNSIM.CNSIM2", driver = "OpalDriver",
+#'                  options = "list(ssl_verifyhost=0, ssl_verifypeer=0)")
 #'   logindata <- builder$build()
+#'
 #'   connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D")
 #'
-#'   ds.make(toAssign = "D$date_diagnosis",
-#'           newobj = 'diagnosis_date', datasources = connections)
-#'   ds.date(x="D$date_diagnosis", type = "extractdate",
-#'         newobj = "diag_month", unit = "months", add.column = TRUE)
-#'   ds.date(x="D$date_diagnosis", type = "extractdate",
-#'           newobj = "diag_day", unit = "days", add.column = TRUE)
-#' 
-#' 
-#'   # Example 1: Create a new object by extracting the year from an object
-#'   ds.date(x="diagnosis_date", type = "extractdate",
-#'           newobj = "diagnosis_year", unit = "years", add.column = FALSE)
-#' 
-#'   # Example 2: Create a new column by extracting year from an object. This will result in an error since
-#'   # creating a new column option requires a dataframe input.
-#'   ds.date(x="diagnosis_date", type = "extractdate",
-#'           newobj = "diagnosis_year", unit = "years", add.column = TRUE)
-#' 
-#'   # Example 3: Create a new date column by combining 3 objects: 2 columns and 1 vector.
-#'   ds.date(x=c("diagnosis_year", "D$diag_month", "D$diag_day"), type = "makedate",
-#'           newobj = "combined_date", add.column = TRUE)
-#' 
-#'   # Example 4: Create a new object by calculating time between one column and one object in months.
-#'   ds.date(x=c("diagnosis_date", "D$date_death"), type = "timebetween",
-#'           newobj = "timebetween.months", unit = "months", add.column = FALSE)
-#' 
+#'   # Build year, month and day vectors to combine into dates
+#'   ds.make(toAssign = "(D$LAB_TSC*0)+2020", newobj = "start.year", datasources = connections)
+#'   ds.make(toAssign = "(D$LAB_TSC*0)+2023", newobj = "end.year", datasources = connections)
+#'   ds.make(toAssign = "(D$LAB_TSC*0)+3", newobj = "month", datasources = connections)
+#'   ds.make(toAssign = "(D$LAB_TSC*0)+15", newobj = "day", datasources = connections)
+#'
+#'   # Example 1: Combine year, month and day into a new date object
+#'   ds.date(x = c("start.year", "month", "day"), type = "makedate", newobj = "start.date")
+#'   ds.date(x = c("end.year", "month", "day"), type = "makedate", newobj = "end.date")
+#'
+#'   # Example 2: Extract the year from a date object
+#'   ds.date(x = "start.date", type = "extractdate", unit = "years", newobj = "start.date.year")
+#'
+#'   # Example 3: Count whole months between two dates
+#'   ds.date(x = c("start.date", "end.date"), type = "timebetween", unit = "months",
+#'           newobj = "months.between")
+#'
+#'   # Example 4: Add a date as a new column of a data frame
+#'   ds.dataFrame(x = c("start.year", "month", "day"), newobj = "dates.df")
+#'   ds.date(x = c("dates.df$start.year", "dates.df$month", "dates.df$day"), type = "makedate",
+#'           newobj = "start.date", add.column = TRUE)
+#'
 #'   # Clear the Datashield R sessions and logout
 #'   datashield.logout(connections)
 #' }

@@ -46,37 +46,41 @@ Note: \code{add.column = TRUE} is only valid for data-frame inputs.
 Server function called: \code{roundDS}
 }
 \examples{
-
 \dontrun{
+  ## Version 6, for version 5 see the Wiki
+
+  # connecting to the Armadillo/Opal servers
 
   require('DSI')
+  require('DSMolgenisArmadillo')
   require('DSOpal')
   require('dsBaseClient')
 
+  armadillo_url <- "http://192.168.56.100:8080/"
+  token <- armadillo.get_credentials(armadillo_url)
   builder <- DSI::newDSLoginBuilder()
-  builder$append(server = "study1", 
-                 url = "https://opal-demo.obiba.org", 
-                 user = "dsuser", password = "P@ssw0rd", 
-                 table = "DASIM.DASIM1", driver = "OpalDriver")
-  builder$append(server = "study2", 
-                 url = "https://opal-demo.obiba.org", 
-                 user = "dsuser", password = "P@ssw0rd", 
-                 table = "DASIM.DASIM2", driver = "OpalDriver")
+  builder$append(server = "study1",
+                 url = armadillo_url,
+                 token = token@access_token,
+                 table = "datashield/cnsim/CNSIM1", driver = "ArmadilloDriver")
+  builder$append(server = "study2",
+                 url = "https://192.168.56.100:8443/",
+                 user = "administrator", password = "datashield_test&",
+                 table = "CNSIM.CNSIM2", driver = "OpalDriver",
+                 options = "list(ssl_verifyhost=0, ssl_verifypeer=0)")
   logindata <- builder$build()
-  
-  # Log onto the remote Opal training servers
-  connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D") 
-  
+
+  connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D")
+
   ds.make(toAssign = "D$LAB_TSC", newobj = 'LAB.TSC.obj', datasources = connections)
-  
+
   # Example 1: Give a numeric object, save as a new object
   ds.round("LAB.TSC.obj", digits=2, add.column = FALSE)
-           
+
   # Example 2: Give a column, save as a new column.
   ds.round("D$LAB_HDL", type = "ceiling", newobj = "LAB_rounded_HDL", add.column = TRUE)
-  
-  
-  # Clear the Datashield R sessions and logout           
+
+  # Clear the Datashield R sessions and logout
   datashield.logout(connections)
 }
  
