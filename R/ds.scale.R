@@ -73,9 +73,8 @@ ds.scale <- function(x=NULL, newobj="scaled.data", add.column=FALSE, datasources
   is_dataframe <- grepl("\\$", x)
   
   if(is_dataframe) {
-    # Extract data-frame and column name 
+    # Extract data-frame name
     dataframe_name <- strsplit(x, "\\$")[[1]][1]
-    column_name <- strsplit(x, "\\$")[[1]][2]
   }
   
   # Data-frame object
