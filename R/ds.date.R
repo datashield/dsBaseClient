@@ -143,7 +143,7 @@ ds.date <- function(x=NULL, type=c("extractdate", "makedate", "timebetween"),
 
   calltext <- call("dateDS", x, type, newobj, unit, add.column)
   symbol <- if (add.column) common_df else newobj
-  DSI::datashield.assign(datasources, symbol = symbol, calltext)
+  datashield.assign(datasources, symbol = symbol, calltext)
 
 }
 #ds.date

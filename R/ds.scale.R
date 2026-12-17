@@ -81,15 +81,15 @@ ds.scale <- function(x=NULL, newobj="scaled.data", add.column=FALSE, datasources
   # Data-frame object
   # Save as a new object
   if(!add.column&&is_dataframe){
-    DSI::datashield.assign(datasources, symbol = newobj, calltext)
+    datashield.assign(datasources, symbol = newobj, calltext)
     
     
   } else if(add.column&&is_dataframe) { # Save as a new column
-    DSI::datashield.assign(datasources, symbol = dataframe_name, calltext)
+    datashield.assign(datasources, symbol = dataframe_name, calltext)
   
     
   } else if(!add.column&&!is_dataframe) { # Vector object, only saving as a new object is valid
-    DSI::datashield.assign(datasources, symbol = newobj, calltext)
+    datashield.assign(datasources, symbol = newobj, calltext)
     
     
   } else {

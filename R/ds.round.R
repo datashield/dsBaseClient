@@ -86,7 +86,7 @@ ds.round <- function(x=NULL, type=c("round", "ceiling", "floor", "trunc", "signi
   
   if(!add.column){
     # Save the rounding result as a new object
-    DSI::datashield.assign(datasources, symbol = newobj, calltext)
+    datashield.assign(datasources, symbol = newobj, calltext)
     
   } else {
     # If add.column is TRUE, first check whether the object is a column in a dataframe, 
@@ -100,7 +100,7 @@ ds.round <- function(x=NULL, type=c("round", "ceiling", "floor", "trunc", "signi
       dataframe_name <- strsplit(x, "\\$")[[1]][1]
       
       # Assign as a column in the dataframe
-      DSI::datashield.assign(datasources, symbol = dataframe_name, calltext)
+      datashield.assign(datasources, symbol = dataframe_name, calltext)
       
     }
   }
