@@ -19,9 +19,11 @@ computeWeightedMeans <- function(data_table, variables, weight, by) {
   if (is.null(weight)) {
     res_dt <- data_table[, lapply(.SD, mean, na.rm = TRUE), .SDcols = variables, by = by]
   } else {
-    res_dt <- data_table[, lapply(.SD, weighted.mean, w = weight_col, na.rm = TRUE), # nolint: object_usage_linter.
+    res_dt <- data_table[, lapply(.SD, weighted.mean, w = weight_col, na.rm = TRUE),
                          .SDcols = variables, by = by, env = list(weight_col = weight)]
   }
   
   res_dt
 }
+
+utils::globalVariables("weight_col")
