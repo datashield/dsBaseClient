@@ -76,6 +76,8 @@ standard glm object in native R, the components of the glm object that are retur
 \code{ds.glmSLMA} include: a mixture of non-disclosive elements of the glm object
 reported separately by study included in a list object called \code{output.summary}; and
 a series of other list objects that represent inferences aggregated across studies.
+The elements of \code{output.summary} and the columns of the matrices are named
+by the server names in \code{datasources}.
 
 the study specific items include:
 
@@ -154,19 +156,19 @@ regression coefficients by study.
 and a column for each study reporting the estimated regression coefficients
 by study but only for studies with valid output (eg not violating disclosure traps)
 
-\code{sematrix.all}: matrix with a row for each regression coefficient
+\code{sematrix.valid}: matrix with a row for each regression coefficient
 and a column for each study reporting the standard errors of the estimated
 regression coefficients by study but only for studies with valid output
 (eg not violating disclosure traps)
 
-\code{SLMA.pooled.estimates.matrix}: a matrix with a row for each
+\code{SLMA.pooled.ests.matrix}: a matrix with a row for each
 regression coefficient and six columns. The first two columns contain the
 pooled estimate of each regression coefficients and its standard error with
 pooling via random effect meta-analysis under maximum likelihood (ML). Columns
 3 and 4 contain the estimates and standard errors from random effect meta-analysis
 under REML and columns 5 and 6 the estimates and standard errors under fixed
-effect meta-analysis. This matrix is only returned if the
-argument combine.with.metafor is set to TRUE. Otherwise, users can take
+effect meta-analysis. This matrix is \code{NULL} if the
+argument combine.with.metafor is set to FALSE. Then, users can take
 the \code{betamatrix.valid} and \code{sematrix.valid} matrices and enter
 them into their meta-analysis package of choice.
 }
