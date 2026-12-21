@@ -1,8 +1,8 @@
 #' @title Combines R objects by rows in the server-side
 #' @description It takes a sequence of vector, matrix or data-frame arguments
-#' and combines them by rows to produce a matrix.
+#' and combines them by rows to produce a data frame.
 #' @details A sequence of vector, matrix or data-frame arguments
-#' is combined  by rows to produce a matrix on the server-side.
+#' is combined  by rows to produce a data frame on the server-side.
 #' 
 #' In \code{DataSHIELD.checks} the checks are relatively slow. 
 #' Default \code{DataSHIELD.checks} value is FALSE. 
@@ -28,7 +28,7 @@
 #' the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.
 #' @param notify.of.progress specifies if console output should be produced to indicate
 #' progress. Default FALSE.
-#' @return \code{ds.rbind} returns a matrix combining the rows of the
+#' @return \code{ds.rbind} returns a data frame combining the rows of the
 #' R objects specified in the function
 #' which is written to the server-side.
 #' @examples 

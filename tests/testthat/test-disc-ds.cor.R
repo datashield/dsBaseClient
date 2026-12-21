@@ -57,21 +57,6 @@ test_that("simple disc test, type='split'", {
     expect_match(res.errors$sim2, "ERROR: The ratio of the number of variables over the number of individual-level\\n                          records exceeds the allowed threshold, there is a possible risk of disclosure")
 })
 
-test_that("simple disc test, naAction='pairwise.complete', type='split'", {
-#    res <- ds.cor('D3', naAction='pairwise.complete', type='split')
-#
-#    expect_length(res, 3)
-#    expect_length(res[[1]], 5)
-#    expect_length(res[[1]]$`Error message`, 1)
-#    expect_true(is.na(res[[1]]$`Error message`))
-#    expect_length(res[[2]], 5)
-#    expect_length(res[[2]]$`Error message`, 1)
-#    expect_equal(res[[2]]$`Error message`, "ERROR: The ratio of the number of variables over the number of individual-level records exceeds the allowed threshold, there is a possible risk of disclosure", fixed=TRUE)
-#    expect_length(res[[3]], 5)
-#    expect_length(res[[3]]$`Error message`, 1)
-#    expect_true(is.na(res[[3]]$`Error message`))
-})
-
 #test_that("simple disc test, naAction='casewise.complete', type='combine'", {
 test_that("simple disc test, type='combine'", {
 #    expect_error(ds.cor('D3', naAction='casewise.complete', type='combine'), "There are some DataSHIELD errors, list them with datashield.errors()", fixed = TRUE)
@@ -81,19 +66,6 @@ test_that("simple disc test, type='combine'", {
     expect_length(res.errors, 1)
     expect_match(res.errors$sim2, "ERROR: The ratio of the number of variables over the number of individual-level\\n                          records exceeds the allowed threshold, there is a possible risk of disclosure")
 
-#    expect_length(res, 5)
-#    expect_length(res$`Error message`, 3)
-#    expect_length(res$`Error message`[[1]], 1)
-#    expect_true(is.na(res$`Error message`[[1]]))
-#    expect_length(res$`Error message`[[2]], 1)
-#    expect_equal(res$`Error message`[[2]], "ERROR: The ratio of the number of variables over the number of individual-level records exceeds the allowed threshold, there is a possible risk of disclosure", fixed=TRUE)
-#    expect_length(res$`Error message`[[3]], 1)
-#    expect_true(is.na(res$`Error message`[[3]]))
-})
-
-test_that("simple disc test, naAction='pairwise.complete', type='combine'", {
-#    res <- ds.cor('D3', naAction='pairwise.complete', type='combine')
-#
 #    expect_length(res, 5)
 #    expect_length(res$`Error message`, 3)
 #    expect_length(res$`Error message`[[1]], 1)
